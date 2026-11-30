@@ -767,6 +767,11 @@ PAGES = [
         deck="09_Support_Vector_Machines.pdf", deck_pages=40, lab="Ch09-svm-lab-zh.ipynb",
         islp=9, islp_label="ISLP Ch.9", esl_label="ESL §6.6–6.9、§12.1–12.3",
         playlist="",
+        extra_pills=[
+            ('▶ 課程錄影：最大邊界分類器', 'https://youtu.be/uOV89J4u8w8'),
+            ('▶ 課程錄影：支持向量分類器', 'https://youtu.be/NNHjXdFgIiE'),
+            ('▶ 課程錄影：支持向量機', 'https://youtu.be/rtouQuMOQNc'),
+        ],
         hero_svg=_svg_margin(), bankquiz=True,
         group="core",
         secs=[
