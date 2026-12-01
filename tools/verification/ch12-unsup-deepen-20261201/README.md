@@ -119,33 +119,14 @@ p.9 的 TDS 連結因為 `validate --net` 回 404 而從頁面移除。
 
 ## 講義勘誤清單（給使用者；頁面不註明）
 
-三方與 subagent 獨立核對。新版 p.47 的更新式（−h、全域 $Z$）正確。
+只列會讓學生算錯或照著做會出錯的地方；用詞寬鬆、慣例省略（例如 $X$ 已置中）、錯字與排版不列。新版 p.47 的更新式（−h、全域 $Z$）正確。
 
-| 頁 | 講義寫法 | 正確寫法 |
+| 頁 | 講義寫法 | 問題與修法 |
 |---|---|---|
-| p.45 | $q_{ij}$ 的分母寫成 $\sum_{k\ne i}$ | 全域 $\sum_{k\ne l}(1+\|y_k-y_l\|^2)^{-1}$；每列正規化時 q 的總和是 n，不是 1 |
-| p.45 | 「t 核也緩解 outlier problem」 | 2008 原論文處理離群點，靠的是 $P$ 的對稱化；t 核處理的是 crowding |
-| p.46 | 「perplexity is proportional to σ」 | 隨 $\sigma_i$ 單調遞增，但不是成比例 |
-| p.46 | 梯度第一行 $4\sum(p_{ij}-q_{ij})\,q_{ij}(y_i-y_j)(1+d^2)^{-1}$ | 多了一個 $q_{ij}$，應為 $4\sum(p_{ij}-q_{ij})(y_i-y_j)(1+d^2)^{-1}$（已用中央差分核對）；第二行的分解正確 |
-| p.46 | $Z=\sum_{j\ne i}$ | $Z=\sum_{k\ne l}$（與 p.47 一致） |
-| p.10 | first principal component「score」、loadings 組成「the principal component」 | 前者是主成分 $Z_1$，後者是負荷向量 $\phi_1$ |
-| p.11 | 「eigenvalue decomposition of the covariance matrix $X$」 | 共變異數矩陣 $S=X^TX/n$ |
-| p.25、p.28 | $S=X^TX/n=\sum(x_i-\bar x)(x_i-\bar x)^T/n$ | 前提是 $X$ 已逐欄置中；p.28 的 $D^2$ 需取精簡 SVD 且 $n\ge p$ |
-| p.26 | Lagrangian 的「unconstrained maximization」 | Lagrange 法是找駐點；Rayleigh quotient 才是等價的無限制最大化 |
-| p.32 | $x_{ij}=\sum\hat a\hat b$ | 左邊應為 $\hat x_{ij}$ |
-| p.53 | 「flt-tsne」；Barnes–Hut「smaller than 3」 | FIt-SNE；Barnes–Hut 可嵌入 2 或 3 維 |
-| p.60 | $C_k\cap C_{k'}=0$；集合 $\{1,\dots,n\}$ 缺大括號 | $=\emptyset$ |
-| p.61–62 | $\min_{C_1,\dots,C_k}$ | 下標應為 $C_K$ |
-| p.62 | 「There are $K^n$ ways…」 | ISLP 原文是 "almost $K^n$"。$K^n$ 是容許空群的有標號指派數；非空、不計編號的分割數是 Stirling 數 $S(n,K)$ |
-| p.64 | 「guaranteed to decrease」 | 不會增加（指派不變時相等） |
-| p.78 | Ward：「difference between the pre and post variance」 | 合併前後群內平方和的增加量 |
-| p.82 | 「more than minPts」 | 至少 minPts 個（含自身），與 p.81 一致 |
-| p.85 | 「Instead of taking ε and minPts」 | HDBSCAN 不需要 ε，但 `min_samples` 仍在 |
-| p.92 | prince 的 FAMD 錨點 | README 已無該段落，可改連 `maxhalford.github.io/prince/famd` |
-| p.96 | CS229 `syllabus.html` | 已 404，可改連 `syllabus-fall2021.html` |
-| p.106 | 「ESL chapter 13」 | 選群數的討論在 ESL 第 14 章（p.94 也寫第 14 章） |
-| p.14–15 | 「USAarrests」 | USArrests |
-| p.34、p.89 | 文字層殘留「大寫 M 等於 1」「方程式」 | PowerPoint 匯出的公式替代文字，只影響文字搜尋與複製 |
+| p.45、p.46 | $q_{ij}$ 的分母與 $Z$ 寫成只對 $i$ 的鄰居加總（$\sum_{k\ne i}$、$\sum_{j\ne i}$） | 要對所有點對加總，和 p.47 的 $Z^{(t)}=\sum_{i,j,\,i\ne j}$ 相同；照 p.45 每列各自正規化，全部 $q_{ij}$ 加起來是 $n$ 不是 1，p.46 的梯度也不成立 |
+| p.46 | 梯度第一行 $4\sum(p_{ij}-q_{ij})\,q_{ij}(y_i-y_j)(1+d^2)^{-1}$ | $q_{ij}$ 與 $(1+d^2)^{-1}$ 重複了一次，推不到第二行。拿掉 $q_{ij}$，或把 $(1+d^2)^{-1}$ 換成 $Z$ 都可以（後者與 p.47 同形）；已用中央差分核對 |
+
+連結失效（不是內容錯誤，方便更新講義時順手改）：p.92 prince 的 FAMD 錨點已不存在，可改連 `maxhalford.github.io/prince/famd`；p.96 CS229 `syllabus.html` 已 404，可改連 `syllabus-fall2021.html`。
 
 ## 已知、刻意未處理
 
