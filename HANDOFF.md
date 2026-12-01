@@ -1016,7 +1016,7 @@ importmap 的 integrity 要 Chrome 127 以上才會強制，舊瀏覽器仍拿�
 - **新層 `tools/enrich/unsup_deepen.py`**：掛在 `enrich_unsup.py` 最後，整節覆寫 12 節加 reference。
   - 內容分在 `unsup_a.py`（PCA 六節）、`unsup_b.py`（completion、manifold＋w07fx）、`unsup_c.py`（四個分群節＋reference＋w07db）。
   - 共用工具與 55 個講義連結的 `URL` 表在 `unsup_common.py`。
-  - 組裝層有五份清單：`STALE`、`FIXES`（上游 exercises）、`POST_FIXES`、`JS_FIXES`（上游襪子元件旁白）。
+  - 組裝層有四份清單：`STALE`、`FIXES`（上游 exercises）、`POST_FIXES`、`JS_FIXES`（上游襪子元件旁白）。
 - **之後要改第 12 章各節，改 `unsup_*.py`，不要改上游各層**：上游的輸出會被覆寫。只有 exercises 與 PAGEJS 裡的舊元件靠 FIXES 或 JS_FIXES 更正。
 - **開發與預覽**：`UNSUP_SKIP=1` 可略過新層。`python3 tools/enrich/unsup_snapshot.py` 存上游快照，`python3 tools/enrich/unsup_preview.py unsup_b <輸出.html>` 拼出單一模組的預覽頁，不寫 repo。
 - **`pages.py`**：12 個 Sec 依講義頁序排列，徽章頁碼對齊新講義。manifold 拿掉「ESL 進階」，scaling 標題改為「尺度、符號與計算」，加 `bankquiz=True`，頂部公式列補上 SVD、t-SNE、DBSCAN／HDBSCAN。
@@ -1042,6 +1042,8 @@ importmap 的 integrity 要 Chrome 127 以上才會強制，舊瀏覽器仍拿�
 - validate 0 失敗；`--net` 只剩其他章既有的外部連結失敗。
 - check_* 全過；`check_lab_rendered` 的 8 個既有失敗不變。
 - 第 12 章與全站 browser_check 都是 0 問題；展開全部收合後 mjx-merror 為 0，沒有橫向捲動。
+
+**其他**：講義的 55 個連結中，47 個已放上頁面；沒放的 8 個與原因列在驗證目錄 README。全章潤稿涵蓋正文、測驗回饋、元件旁白、詞彙卡與題庫，學生看得到的破折號最後是 0 個。離線版 `dist/` 尚未重新打包，要的話先跑 `python3 tools/build_offline.py`（§25）。
 
 **交給使用者決定**
 - 講義勘誤清單（README 最後一節）：p.45／46 的 $q_{ij}$ 分母、$Z$、梯度多一個 $q_{ij}$ 為主要問題。

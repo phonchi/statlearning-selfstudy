@@ -31,6 +31,21 @@
 
 p.9 的 TDS 連結因為 `validate --net` 回 404 而從頁面移除。
 
+**講義連結涵蓋**：最終 55 個中有 47 個出現在頁面上（改寫前是 20 個）。沒出現的 8 個都是刻意略去：
+
+| 頁 | 連結 | 略去原因 |
+|---|---|---|
+| p.9 | TDS（PCA 與 t-SNE） | 404 |
+| p.40 | twblogs | 520／404 |
+| p.48 | dash-tsne | 已下架 |
+| p.84 | Medium（HDBSCAN 中文介紹） | Cloudflare 403 |
+| p.92 | prince 的 FAMD 錨點 | 錨點已失效，改連 prince 的 FAMD 文件頁 |
+| p.96 | CS229 syllabus | 404，保留同學期的 notes7b |
+| p.103 | Medium（mean shift） | Cloudflare 403 |
+| p.103 | TDS（五種分群演算法） | Cloudflare 403 |
+
+另有三個 http 連結（metric-learn、Arora、TensorLy）改成 https。被 Cloudflare 擋的頁面，在一般瀏覽器裡多半可以正常開啟；依第 9 章的先例，本頁沒讀到的內容不引用。
+
 ## 範圍規則（沿用第 9 章，使用者定案）
 
 | 來源 | 可放的位置 |
@@ -64,11 +79,16 @@ p.9 的 TDS 連結因為 `validate --net` 回 404 而從頁面移除。
   - `unsup_b.py`：completion、manifold，含元件 w07fx；
   - `unsup_c.py`：kmeans、hclust、density、practical、reference，含元件 w07db。
 - **共用工具 `unsup_common.py`**：`grab_*`、`lab()`（第 12 章），以及 55 個講義連結的 `URL` 表。
-- **組裝層的五份清單**：
+- **組裝層的四份清單**：
   - `STALE`：不得殘留的舊句；
   - `FIXES`：上游 exercises 的更正；
   - `POST_FIXES`：沿用的上游收合，把過長的行內式改成行間式；
   - `JS_FIXES`：襪子元件的動態旁白改成依當前分群結果產生。
+- **全章潤稿（speak-human-tw）**：使用者在 grill 選了「全章都潤稿」，同意直接修改，所以採「事後摘要」。範圍包括正文、收合、測驗回饋、元件旁白、詞彙卡與題庫。
+  - 正文刪掉 5 處贅詞（「其實」4 處、「真正」1 處）。
+  - 測驗回饋的 3 個破折號改用 `POST_FIXES`，元件旁白的 6 個破折號與 1 處「換句話說」改用 `JS_FIXES`。
+  - 詞彙卡改掉 1 個破折號與 1 處「其實」。
+  - 學生看得到的破折號，最後是 0 個。
 - **其他**：`UNSUP_SKIP=1` 可略過新層；預覽用 `unsup_snapshot.py`＋`unsup_preview.py`，不寫 repo HTML。
 - **新節 `density` 與題庫**：依 §30／§32 先手插 GEN 空殼。`manifold` 的 section 區塊手動搬到 `completion` 之後，因為 `build_page.py` 不會重排既有 section。
 
@@ -84,11 +104,11 @@ p.9 的 TDS 連結因為 `validate --net` 回 404 而從頁面移除。
 | `verify/test_w07fx.py`、`test_w07fx.log` | t-SNE 元件的 JS 與 numpy 照 p.47 的計算相符（80 步誤差 1.5e-14）；吸引加斥力等於位移；h≤5 時不觸發截斷；α 只把吸引放大 12 倍；共同比例尺下所有箭頭不超過基準 |
 | `verify/verify_dbscan_widget.py`、`verify_dbscan_widget.log` | DBSCAN 元件的 JS 對 sklearn：261 組 (ε, minPts) × 2 種走訪順序，0 失敗（核心遮罩、正序時整個分割、反序時只有共享邊界點換群） |
 | `verify/sim_tsne_params.py` | 選 t-SNE 元件資料參數用的模擬（見 synthesis §3） |
-| `build_r7.log`、`validate_r7.log` | 建置成功；validate 0 失敗（離線）；`validate_r6.log`（`--net`）只剩其他章既有的外部連結失敗，加上兩個 Springer 的暫時性 502，重試已回 200 |
-| `checks_r7.log` | reader_contract、reading_flow、teaching_scope、taiwan_wording、visual_claims、contrast 全過 |
+| `build_r8.log`、`validate_r8.log` | 建置成功；validate 0 失敗（離線）；`validate_r6.log`（`--net`）只剩其他章既有的外部連結失敗，加上兩個 Springer 的暫時性 502，重試已回 200 |
+| `checks_r8.log` | reader_contract、reading_flow、teaching_scope、taiwan_wording、visual_claims、contrast 全過 |
 | `check_lab_rendered.log` | 8 個失敗（model_selection 2、p2 1、resampling 5）與既有相同；第 12 章的 Lab 卡全部通過 |
-| `browser_r7.log`、`browser_full_r2.log` | 第 12 章與全站 browser_check 皆 0 問題 |
-| `shots.js`、`shots_r6.log`（截圖不入 repo） | 展開全部收合後，桌面 1440 與手機 390 的 mjx-merror 都是 0、沒有橫向捲動、沒有 pageerror。手機上的「超出寬度」是長公式在公式框內水平捲動（STYLE_CONTRACT §11 允許；第 9 章同為約 59 個） |
+| `browser_r8.log`、`browser_full_r2.log` | 第 12 章與全站 browser_check 皆 0 問題 |
+| `shots.js`、`shots_r8.log`（截圖不入 repo） | 展開全部收合後，桌面 1440 與手機 390 的 mjx-merror 都是 0、沒有橫向捲動、沒有 pageerror。手機上的「超出寬度」是長公式在公式框內水平捲動（STYLE_CONTRACT §11 允許；第 9 章同為約 59 個） |
 
 ## 不採納（附理由）
 
