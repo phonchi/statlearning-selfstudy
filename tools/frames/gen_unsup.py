@@ -151,6 +151,84 @@ SHOP = {
     "priceSock": 2.0, "priceComp": 1400.0,
 }
 
+# ── t-SNE 吸引力與斥力元件（講義 p.46–47）：只烘焙固定的 P 與初始座標 ─────────
+#   前端照講義 p.47 的更新式逐步計算 Q、Z 與兩種力，這裡不跑最佳化。
+def _tsne_cond_p(D2, perp):
+    """以二分搜尋找每列的 β = 1/(2σ_i²)，使條件分布的困惑度等於 perp（講義附錄 p.99）。"""
+    n = D2.shape[0]
+    Pc = np.zeros((n, n))
+    target = np.log(perp)                    # 2^{H_2} = e^{H_e}，用自然對數比較即可
+    for i in range(n):
+        d = np.delete(D2[i], i)
+        lo, hi, beta = 0.0, np.inf, 1.0
+        for _ in range(200):
+            w = np.exp(-(d - d.min()) * beta)
+            pr = w / w.sum()
+            H = -(pr * np.log(pr + 1e-300)).sum()
+            if abs(H - target) < 1e-10:
+                break
+            if H > target:
+                lo = beta
+                beta = beta * 2 if hi == np.inf else (beta + hi) / 2
+            else:
+                hi = beta
+                beta = (beta + lo) / 2
+        Pc[i, np.arange(n) != i] = pr
+    return Pc
+
+
+_rf = np.random.default_rng(1201)
+FX_K, FX_M, FX_P, FX_PERP = 3, 8, 10, 4
+_fc = _rf.normal(0, 4, (FX_K, FX_P))
+FX_X = np.vstack([_fc[k] + _rf.normal(0, 1, (FX_M, FX_P)) for k in range(FX_K)])
+FX_LAB = np.repeat(np.arange(FX_K), FX_M)
+_fd = ((FX_X[:, None] - FX_X[None]) ** 2).sum(-1)
+FX_PC = _tsne_cond_p(_fd, FX_PERP)
+FX_PJ = (FX_PC + FX_PC.T) / (2 * len(FX_X))          # 講義 p.46 的對稱化
+FX_Y0 = _rf.uniform(-0.01, 0.01, (len(FX_X), 2))      # 講義 p.47 步驟 1
+FX = {"n": int(len(FX_X)), "k": FX_K, "perp": FX_PERP, "labels": [int(v) for v in FX_LAB],
+      "P": [[round(float(v), 8) for v in row] for row in FX_PJ],
+      "Y0": [[round(float(a), 6), round(float(b), 6)] for a, b in FX_Y0]}
+_perp_chk = [float(np.exp(-(r[r > 0] * np.log(r[r > 0])).sum())) for r in FX_PC]
+assert max(abs(v - FX_PERP) for v in _perp_chk) < 1e-6, "困惑度二分搜尋沒有收斂"
+assert abs(FX_PJ.sum() - 1) < 1e-12 and np.allclose(FX_PJ, FX_PJ.T), "對稱化後的 P 應對稱且總和為 1"
+
+# ── DBSCAN 元件（講義 p.81–83）：刻意構造一個兩群共享的邊界點 ────────────────
+_rd = np.random.default_rng(12)
+
+
+def _disc(cx, cy, r, m):
+    ang = _rd.uniform(0, 2 * np.pi, m)
+    rad = r * np.sqrt(_rd.uniform(0, 1, m))
+    return np.c_[cx + rad * np.cos(ang), cy + rad * np.sin(ang)]
+
+
+DB_PTS = np.vstack([
+    _disc(-1.6, 0.0, 0.15, 12),                 # 左密盤
+    _disc(1.6, 0.0, 0.15, 12),                  # 右密盤
+    [[-0.9, 0.0], [0.9, 0.0], [0.0, 0.0]],      # 兩個橋點與原點
+    _disc(0.0, 1.85, 0.75, 8),                  # 上方稀疏群
+    [[-2.6, 1.9], [2.5, -1.2]],                 # 遠處孤點
+])
+DB = {"n": int(len(DB_PTS)), "pts": [[round(float(a), 4), round(float(b), 4)] for a, b in DB_PTS],
+      "origin": 26, "eps0": 1.0, "minpts0": 4}
+
+from sklearn.cluster import DBSCAN as _DBSCAN  # noqa: E402
+
+_d4 = _DBSCAN(eps=1.0, min_samples=4).fit(DB_PTS)
+_core4 = set(_d4.core_sample_indices_.tolist())
+_nb0 = int((np.hypot(*(DB_PTS - DB_PTS[26]).T) <= 1.0).sum())
+assert 26 not in _core4 and _nb0 == 3, "ε=1、minPts=4 時原點應只有 3 個鄰居（含自身），不是核心點"
+assert 24 in _core4 and 25 in _core4, "兩個橋點應是核心點"
+assert _d4.labels_[24] != _d4.labels_[25], "minPts=4 時左右兩群應分開"
+_d3 = _DBSCAN(eps=1.0, min_samples=3).fit(DB_PTS)
+assert 26 in set(_d3.core_sample_indices_.tolist()) and _d3.labels_[24] == _d3.labels_[25], \
+    "minPts=3 時原點應成為核心點，把兩群接成一群"
+DB["check"] = {"eps1_min4_clusters": int(len(set(_d4.labels_)) - (1 if -1 in _d4.labels_ else 0)),
+               "eps1_min4_noise": int((_d4.labels_ == -1).sum()),
+               "eps1_min3_clusters": int(len(set(_d3.labels_)) - (1 if -1 in _d3.labels_ else 0))}
+
+
 # ── 輸出 ────────────────────────────────────────────────────────────────
 def js(name, obj, src, seed, note=""):
     meta = {"src": src, "seed": seed, "versions": VERSIONS, "gen": GEN}
@@ -192,6 +270,14 @@ out = [
        "ISLP 圖 12.16（襪子與電腦）· 課本沒有給數值，照圖形的形狀自訂",
        "手動指定，無隨機",
        "三種尺度（原始次數／標準化／花費金額）下的 K-means 由前端即時計算"),
+    js("FRAMES_w07fx", FX,
+       "模擬資料：10 維、3 群各 8 點 · 講義 p.46 的對稱化 P 與 p.47 的初始化",
+       "np.random.default_rng(1201)；perplexity 4（二分搜尋 β_i）",
+       "只烘焙 P 與初始座標；前端依講義 p.47 的更新式逐步計算 Q、Z 與吸引／斥力"),
+    js("FRAMES_w07db", DB,
+       "構造資料：兩個密盤、兩個橋點、原點、一個稀疏群與兩個孤點 · 講義 p.81–83",
+       "np.random.default_rng(12)",
+       "ε=1、minPts=4 時原點是兩群共享的邊界點；minPts=3 時原點成為核心點並把兩群接起來（已用 sklearn DBSCAN 檢查）"),
 ]
 print("\n".join(out))
 

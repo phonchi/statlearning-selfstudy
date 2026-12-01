@@ -2074,5 +2074,11 @@ PAGEJS = clean_pagejs('unsupervised_learning', PAGEJS)
 from lecture_alignment_ch12 import augment
 augment(BODIES)
 
+# 2026-12-01 全章稽核與加深（HANDOFF §33）：整節覆寫，必須是最後一層。UNSUP_SKIP=1 可略過（取上游快照用）。
+import os  # noqa: E402
+if not os.environ.get("UNSUP_SKIP"):
+    from unsup_deepen import augment as _deepen
+    PAGEJS = _deepen(BODIES, PAGEJS)
+
 if __name__ == "__main__":
     apply("unsupervised_learning", BODIES, PAGEJS, frames())
