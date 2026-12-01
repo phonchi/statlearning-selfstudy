@@ -26,14 +26,15 @@
 | `classification` | Ch.4 | 218 KB | 2 | 5 | 28 | 6 |
 | `resampling_methods` | Ch.5 | 162 KB | 5 | 3 | 23 | — |
 | `model_selection` | Ch.6 | 205 KB | 6 | 4 | 27 | — |
-| `unsupervised_learning` | Ch.12 | 255 KB | 3 | 6 | 30 | — |
+| `unsupervised_learning` | Ch.12 | 490 KB | 3 | 8 | 40 | 8 |
 | `beyond_linearity` | Ch.7 | 245 KB | 5 | 7 | 28 | — |
 | `tree_based_methods` | Ch.8 | 456 KB | 2 | 10 | 40 | 8 |
 | `support_vector_machines` | Ch.9 | 330 KB | 2 | 5 | 37 | 6 |
 | `deep_learning` | **Ch.10 · 補充** | 210 KB | 2 | 4 | 27 | — |
 
 合計 2.3 MB · 37 個 Chart.js 圖表 · 55 個手寫 SVG 元件 · 296 張詞彙卡 · 18 題題庫 · 約 125 個 quiz（初版數字）。
-2026-11-22 重算（11 章，依 `browser_check` 計數與 `data/` 檔案）：3.7 MB · 27 個 Chart.js 圖表 · 73 個 SVG 元件 · 319 張詞彙卡 · 20 題題庫（第 3、4、8、9 章）。上表其他章的數字未逐一更新，以這行為準。
+2026-11-22 重算（11 章，依 `browser_check` 計數與 `data/` 檔案）：3.7 MB · 27 個 Chart.js 圖表 · 73 個 SVG 元件 · 319 張詞彙卡 · 20 題題庫（第 3、4、8、9 章）。
+2026-12-01 重算（第 12 章改寫後，同一算法）：3.76 MB · 27 個 Chart.js 圖表 · 75 個 SVG 元件 · 330 張詞彙卡 · 28 題題庫（第 3、4、8、9、12 章）。上表其他章的數字未逐一更新，以這行為準。
 
 章節順序依**講義與使用者明確指示**：非監督式（講義12）接在支持向量機（講義09）之後，
 集成學習那一週折進「樹狀方法與集成學習」。順序只由 [`tools/pages.py`](tools/pages.py) 承載。
@@ -232,7 +233,7 @@ MNIST 錯誤率課本 1.8%，lab 3.8%），因為切分、epoch 數與套件版�
   （「各有優缺點」「因人而異」）**全站零命中**，中國用語掃描的命中也幾乎都是誤判
   （「演算法」含「算法」、「變數組合」含「數組」、「水平邊緣」是方向不是水準）。
   這個站的散文本來就有主張、也沒有罐頭句。以後再跑只要盯破折號密度就好。
-- 題庫（`bankquiz`）目前有第 3、4、8、9 章。要加就寫 `data/questions_zh/chN.json`
+- 題庫（`bankquiz`）目前有第 3、4、8、9、12 章。要加就寫 `data/questions_zh/chN.json`
   並在 `pages.py` 把那一章的 `bankquiz=True`。第 10 章是補充章，沒有題庫。
 - `data/questions_zh/` 的題目是四選一，`.quiz-box` 的是三選一——兩套引擎不同，這是刻意的
   （題庫由 `inject_data.py` 在前端產生，不受 `QUIZ-TRIPLE` 檢查管）。
@@ -987,3 +988,62 @@ importmap 的 integrity 要 Chrome 127 以上才會強制，舊瀏覽器仍拿�
 
 **驗證**：`verify_svm.py` 54 項 PASS；validate 只剩其他章既有的 4 個外部連結失敗；check_* 全過；`check_lab_rendered` 的 8 個既存失敗與 HEAD 相同；第 9 章與全站 browser_check 0 問題；展開全部收合後的截圖 mjx-merror 為 0、沒有橫向捲動。
 
+
+
+## 33. 第 12 章全章稽核與加深，講義 12 上線（2026-12-01）
+
+老師 12-01 更新了講義 12 的 pptx。使用者要求：
+- 轉成 PDF 放上課程網站；
+- 以講義（含其中的連結）為基準，參考一段 ChatGPT 學生問答（34 問）全面強化第 12 章；
+- 在 Herdr pane 與 Fable 5.2、Astra 6.2、Gemini 4 討論。
+
+紀錄、job ID、來源筆記、三方意見與講義勘誤清單都在 `tools/verification/ch12-unsup-deepen-20261201/README.md`。
+
+**課程網站**
+- `phonchi/nsysu-math524` commit `2dd4523`：用 Windows PowerPoint 匯出 PDF（106 頁），只 stage 這個 PDF。
+- 第 13 週 `_lectures/13_week13.md` 原本就連到它，不必改。
+
+**定案（grill）**
+- 範圍規則沿用 §32，並對全章逐段稽核。
+- 節序改為依講義頁序：manifold 移到 completion 之後；新增 `density` 節（DBSCAN／HDBSCAN，講義 p.81–85）。
+- 新增兩個元件：w07fx 示範 t-SNE 的吸引與斥力，w07db 示範 DBSCAN 的核心、邊界、雜訊點。另新建題庫（8 題），詞彙卡 29→40。
+- 三方都做三輪（架構、成稿、複核），有共識或二比一就直接定案。
+- 全章跑 speak-human-tw。
+- 講義勘誤只列清單給使用者，頁面直接寫正確版本。
+- 驗證全部通過後 commit 並 push。
+
+**實作**
+- **新層 `tools/enrich/unsup_deepen.py`**：掛在 `enrich_unsup.py` 最後，整節覆寫 12 節加 reference。
+  - 內容分在 `unsup_a.py`（PCA 六節）、`unsup_b.py`（completion、manifold＋w07fx）、`unsup_c.py`（四個分群節＋reference＋w07db）。
+  - 共用工具與 55 個講義連結的 `URL` 表在 `unsup_common.py`。
+  - 組裝層有五份清單：`STALE`、`FIXES`（上游 exercises）、`POST_FIXES`、`JS_FIXES`（上游襪子元件旁白）。
+- **之後要改第 12 章各節，改 `unsup_*.py`，不要改上游各層**：上游的輸出會被覆寫。只有 exercises 與 PAGEJS 裡的舊元件靠 FIXES 或 JS_FIXES 更正。
+- **開發與預覽**：`UNSUP_SKIP=1` 可略過新層。`python3 tools/enrich/unsup_snapshot.py` 存上游快照，`python3 tools/enrich/unsup_preview.py unsup_b <輸出.html>` 拼出單一模組的預覽頁，不寫 repo。
+- **`pages.py`**：12 個 Sec 依講義頁序排列，徽章頁碼對齊新講義。manifold 拿掉「ESL 進階」，scaling 標題改為「尺度、符號與計算」，加 `bankquiz=True`，頂部公式列補上 SVD、t-SNE、DBSCAN／HDBSCAN。
+- **節序與空殼**：`build_page.py` 不會重排既有 section。這次手動把 `<section id="manifold">` 區塊搬到 completion 之後，`density` 與 `bankquiz` 依 §30 先手插 GEN 空殼。
+- **元件資料**：`gen_unsup.py` 新增 `FRAMES_w07fx`（10 維、3 群各 8 點、perplexity 4、p.47 的初始化）與 `FRAMES_w07db`（構造資料：ε=1、minPts=4 時原點是共享邊界點；minPts=3 時原點變成核心點，兩群合併；已用 sklearn assert）。兩個新元件都用 `getScreenCTM()` 處理點擊座標。
+
+**稽核發現並修正的既有問題**
+- 講義與 ISLP 的核心式子大多藏在收合裡（式 12.3、12.6、12.11、12.17、12.18、t-SNE 全部公式、Ward），這次全部提回正文。
+- 瑞士捲的說明寫反了。
+- 「t-SNE 擴張稀疏的群」也寫反了：distill 說的是把密的群撐開。
+- 襪子元件加入離群值後，「八位都擠進另一群」只在原始次數成立；標準化與金額尺度都是 4 對 5。
+- centroid 元件的樹實際上沒有反轉。
+- biplot 的 `components_.T` 寫錯。
+- 列空間與行空間用反。
+- 舊節號 P0x 殘留。
+- DBSCAN 與 HDBSCAN 講了四次、mean shift 三次、白化三次。
+- exercise 3 的正解說成了通則。
+
+**審閱**：三方最終都是「可定稿」。Astra 共五輪，Fable 四輪，Gemini 三輪，job ID 見驗證目錄 README。
+
+**驗證**
+- `verify_unsup.py` 44 項 PASS；t-SNE 元件與 numpy 照 p.47 的計算相符；DBSCAN 元件在 261×2 組參數下與 sklearn 相符。
+- validate 0 失敗；`--net` 只剩其他章既有的外部連結失敗。
+- check_* 全過；`check_lab_rendered` 的 8 個既有失敗不變。
+- 第 12 章與全站 browser_check 都是 0 問題；展開全部收合後 mjx-merror 為 0，沒有橫向捲動。
+
+**交給使用者決定**
+- 講義勘誤清單（README 最後一節）：p.45／46 的 $q_{ij}$ 分母、$Z$、梯度多一個 $q_{ij}$ 為主要問題。
+- exercises 的第三方解答連結屬全站 GEN 模板，是否改成收合要全站一起決定。
+- `HC.svg` 的 `toView`／`toData` 在 `xMidYMid meet` 下可能偏移，影響既有的拖曳元件。
