@@ -798,6 +798,11 @@ PAGES = [
         deck="12_Unsupervised_learning.pdf", deck_pages=106, lab="Ch12-unsup-lab-zh.ipynb",
         islp=12, islp_label="ISLP Ch.12", esl_label="ESL §13.1–13.3、§14.1–14.3、§14.5–14.9",
         playlist="",
+        extra_pills=[
+            ('▶ 課程錄影：非監督式學習導論', 'https://youtu.be/8pzEp2q8Gbc'),
+            ('▶ 課程錄影：主成分分析（PCA）', 'https://youtu.be/JwpEjX6GjrE'),
+            ('▶ 課程錄影：矩陣補全與 t-SNE', 'https://youtu.be/nolb7_KMDO0'),
+        ],
         hero_svg=_svg_cluster(), bankquiz=True,
         group="core",
         secs=[
