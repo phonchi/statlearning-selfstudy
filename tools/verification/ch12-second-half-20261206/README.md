@@ -10,7 +10,8 @@
   - ChatGPT 的回答只當作「學生卡在哪裡」的線索，頁面上的數字都另外驗證。
 - 範圍規則沿用 §32／§33：
   - 講義、ISLP 第 12 章、課程中文 Lab 可放正文；講義內嵌連結與其他來源只放收合。
-  - K-means++、Mini-batch K-means、以目標值選 K 的證明放收合。講義 p.67 右圖本身標了 K=4 的肘點，所以正文只描述那張圖。
+  - K-means++、Mini-batch K-means、以目標值選 K 的證明與手肘法都放收合。
+  - **審稿後的調整，待使用者確認**：grill 時以為講義沒有手肘，但文字層抓不到圖上的字，講義 p.67 右圖其實在 K=4 標了「Elbow」。因此在正文加了一句只描述這張圖（K=4 標肘點、3 群到 4 群降很多、之後變平），並連到收合。單調性與「不能直接挑最小」都留在收合。這不是 grill 定案的內容，使用者可以否決。
 - 只改 `tools/enrich/unsup_a.py`、`unsup_b.py`、`unsup_c.py` 與兩個資料檔；沒有新元件。
   - 詞彙卡 40→45：半監督學習、K-means++、Mini-Batch K-means、完全連結、反轉。K-means++ 與 Mini-Batch 兩張標「（延伸，講義之外）」。
   - 題庫 8→11：single 與 complete、centroid 反轉、用目標值選 K。
@@ -19,11 +20,11 @@
 
 逐題處置見 `consult/coverage.md`。已涵蓋 12 問，擴充收合 12 問，新收合 2 問，正文 7 問。
 
-## 審稿（Herdr pane，唯讀）
+## 審稿（Herdr pane）
 
 | 審稿人 | 第 1 輪 | 第 2 輪 | 第 3 輪 |
 |---|---|---|---|
-| Astra（`gpt-6.2-astra`，codex） | 需修改，12 條（`consult/astra_review.md`） | 需修改，新 A、B、C（`astra_recheck.md`） | 可定稿（`astra_confirm.md`） |
+| Astra（`gpt-6.2-astra`，codex） | 需修改，12 條（`consult/astra_review.md`） | 需修改，新 A、B、C（`astra_recheck.md`） | 可定稿（`astra_confirm.md`）。約定是兩輪，這一輪只確認 A、B、C，Fable 沒有看過這三處修正 |
 | Fable（`claude-fable-5-2`，claude） | 需修改，16 條（`consult/fable_review.md`） | 可定稿，3 處輕微措辭（`fable_recheck.md`） | — |
 
 - **Astra**：
@@ -32,6 +33,7 @@
 - **Fable**：
   - 第一次用 `herdr_delegate.py`（job `7ffd5256-6861-4b94-8017-dad0a926f161`）時，卡在 Claude Code 的 `--add-dir /` 信任對話框，回 `result_incomplete`；已 close，沒有送出審稿內容。
   - 改用 `herdr agent start fable-ch12 --kind claude -- --model claude-fable-5-2`，pane `w1:p5K`，請它把結果寫成檔案；兩輪都在同一 pane。
+  - 這個 pane 是一般的 auto mode，不是沙盒唯讀；唯讀只靠 brief 的指示。事後已核對：`9a02453` 加上 `diff_r1.patch` 等於第 2 輪前的備份，再加上 `diff_r2.patch` 等於第 3 輪前的備份與最終的 `unsup_b.py`、詞彙卡。所以 Fable 沒有動過任何原始檔。Astra 由 `herdr_delegate.py` 以 codex 沙盒唯讀執行。
   - 結束後已 close。
 - **處理**：
   - 逐條處理寫在 `consult/brief_recheck.md` 與 `brief_confirm.md`；
@@ -47,7 +49,7 @@
   - 離群值的說法降調。
 - **t-SNE 稀疏輸入**：1.6.1 實測 `init='pca'` 加 CSR 時兩種方法都報錯；1.8.0（`~/.local` 的 base 環境）原始碼已無此檢查，Fable 與 Astra 也都實跑成功。頁面改為「1.6 要改成 `init='random'`；1.8 已取消這個限制」。
 - **目標值差兩倍**：一維例與「K 要取多少」說明 inertia 與 ΣW(C_k) 的關係，最後的值補上 8。
-- **HDBSCAN**：Lab 用的 `hdbscan` 套件算 `min_samples` 時不含點自己，scikit-learn 含（scikit-learn 說明文件的 Notes），照 Lab 跑的數字會略有不同；補上講義 p.85 用 100 時 scikit-learn 的 137 點。
+- **HDBSCAN**：Lab 用的 `hdbscan` 套件算 `min_samples` 時不含點自己，scikit-learn 含（scikit-learn 說明文件的 Notes），照 Lab 跑的數字會略有不同；補上講義 p.85 用 100 時 scikit-learn 的 137 點。頁面寫「趨勢相同」，但 m524 環境沒有 `hdbscan` 套件，沒有實跑。依據只有 Fable 用 scikit-learn 的 `min_samples = min_cluster_size + 1` 模擬的 34、56、79、98（兩群），未驗證。
 - **其餘**：
   - W(C_k) 與樣本變異數改成逐特徵；
   - {0..4} 例的同距不唯一；
@@ -69,14 +71,20 @@
 |---|---|---|
 | 新增數字與說法 | 19/19 PASS | `verify/verify_ch12b.py`、`verify_ch12b.log` |
 | 12-01 的數學核驗 | 44/44 PASS | `verify/verify_unsup_rerun.log` |
-| validate | 0 失敗、8 警告 | `validate_r4.log` |
+| validate | 0 失敗、8 警告 | `validate_r5.log` |
 | validate --net | 4 失敗，都是其他章既有的外部連結（empathy87 檔名含空白、neptune.ai、PSU、causeweb 的 SSL）；第 2、3 輪沒有新增外部連結 | `validate_net_r2.log` |
-| check_* 七項 | 全過 | `checks_r4.log` |
-| check_lab_rendered | 16 行，全在 model_selection、p2_flow_functions、resampling_methods，與改動前相同；第 12 章 0 | `check_lab_rendered_r4.log` |
-| browser_check | 全站 0 問題；第 12 章 45 張詞彙卡 | `browser_full_r4.log` |
-| 展開全部收合截圖 | 桌面 merr 0、hs 0、wide 0；手機 merr 0、hs 0、wide 59（公式框內的橫向捲動，改前為 58，多的是新增的行內公式） | `shots_r4.log`、`shots.js` |
+| check_* 七項 | 全過 | `checks_r5.log` |
+| check_lab_rendered | 16 行，全在 model_selection、p2_flow_functions、resampling_methods 三頁，這三頁這次沒有改動；第 12 章 0。§33 記的是「8 個既有失敗」，和這次的 16 行對不上，原因未查，也沒有跑改動前的基準 | `check_lab_rendered_r4.log` |
+| browser_check | 全站 0 問題（第 4 版）；最終版第 12 章 0 問題，45 張詞彙卡 | `browser_full_r4.log`、`browser_r5.log` |
+| 展開全部收合截圖 | 桌面 merr 0、hs 0、wide 0；手機 merr 0、hs 0、wide 59（改前 58）。多出的 1 個沒有逐一定位；看過的手機截圖裡，超寬的都是公式框內可捲動的公式，頁面本身沒有橫向捲動 | `shots_r4.log`、`shots.js` |
 
-學生可見文字的各輪快照：`consult/ch12_before.txt`、`ch12_after_r1.txt`、`ch12_after_r2.txt`、`ch12_after_r3.txt`、`ch12_after_r4.txt`（最終版）。
+學生可見文字的各輪快照：`consult/ch12_before.txt`、`ch12_after_r1.txt` 到 `ch12_after_r5.txt`（r5 是最終版）。
+
+最後一版（`consult/diff_r4.patch`）在兩位定稿之後才改：
+- p.67 正文刪去單調性那半句，只留圖的描述；
+- 「完全連結」詞彙卡改成「把相隔很遠的點串成一群」，和正文一致。
+
+兩處都只刪減或統一用語，沒有送審。
 
 ## 潤稿（speak-human-tw，跳過確認、事後摘要）
 

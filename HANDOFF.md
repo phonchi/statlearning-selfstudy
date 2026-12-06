@@ -1064,11 +1064,15 @@ importmap 的 integrity 要 Chrome 127 以上才會強制，舊瀏覽器仍拿�
 
 **定案（grill）**
 - 只做增量補缺口，沿用 §32／§33 的範圍規則。
-- K-means++、Mini-batch K-means 與選 K 的證明只放收合。講義 p.67 右圖本身標了肘點，所以正文只描述那張圖。
+- K-means++、Mini-batch K-means 與選 K 的證明只放收合。
 - 詞彙卡加 5 張（40→45），題庫加 3 題（8→11），不加元件。
 - 全章 speak-human-tw 直接潤稿，事後摘要。
 - 審稿只找 Fable 5.2 與 Astra 6.2 兩輪（成稿 → 複核）。
 - 驗證通過後 commit 並 push。
+
+**審稿後的調整，待使用者確認**
+- grill 時以為講義沒有手肘法，但講義 p.67 右圖其實在 K=4 標了「Elbow」，PyMuPDF 文字層抓不到圖上的字。
+- 正文因此加了一句只描述這張圖的話，並連到收合；手肘法本身仍在收合。
 
 **實作**：只改 `unsup_a.py`（潤稿）、`unsup_b.py`（Barnes–Hut 的近鄰與空間樹、perplexity 說法）、`unsup_c.py`（kmeans、hclust、density、practical 四節），以及兩個資料檔。
 
@@ -1079,12 +1083,14 @@ importmap 的 integrity 要 Chrome 127 以上才會強制，舊瀏覽器仍拿�
 
 **審閱**
 - 兩位最終都是「可定稿」。Astra 三輪，最後一輪只確認 A、B、C；Fable 兩輪。
+- Fable 的 pane 不是沙盒，唯讀靠指示。已用 patch 鏈核對，Fable 沒有動過原始檔。
 - `herdr_delegate.py` 起 Claude pane 時卡在 `--add-dir /` 的信任對話框；Fable 改用 `herdr agent start … -- --model claude-fable-5-2`，並請它把結果寫成檔案。
 
 **驗證**
 - `verify_ch12b.py` 19/19 PASS，`verify_unsup.py` 仍是 44/44。
 - validate 0 失敗；`--net` 只剩其他章既有的 4 個外部連結失敗。
-- check_* 全過；`check_lab_rendered` 與改動前相同。
+- check_* 全過。
+- `check_lab_rendered` 有 16 行失敗，都在沒改動的三頁，第 12 章是 0。這和 §33 記的「8 個」對不上，原因未查。
 - 全站 browser_check 0 問題；展開全部收合後 mjx-merror 為 0。
 
 **交給使用者決定**

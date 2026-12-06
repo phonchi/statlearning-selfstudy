@@ -1,0 +1,26 @@
+diff --git a/data/flashcards_zh/ch12.json b/data/flashcards_zh/ch12.json
+index 144924a..2c150ee 100644
+--- a/data/flashcards_zh/ch12.json
++++ b/data/flashcards_zh/ch12.json
+@@ -173,7 +173,7 @@
+   },
+   {
+     "front": "完全連結（Complete Linkage）",
+-    "back": "以兩群之間所有配對距離的最大值當群間相異度。在高度 h 切樹時，每一群的直徑都不超過 h，所以群較緊密、樹較平衡；對照 single linkage 容易產生鏈狀的大群。"
++    "back": "以兩群之間所有配對距離的最大值當群間相異度。在高度 h 切樹時，每一群的直徑都不超過 h，所以群較緊密、樹較平衡；對照 single linkage 容易把相隔很遠的點串成一群。"
+   },
+   {
+     "front": "反轉（Inversion）",
+diff --git a/tools/enrich/unsup_c.py b/tools/enrich/unsup_c.py
+index b7e43f4..7764d2e 100644
+--- a/tools/enrich/unsup_c.py
++++ b/tools/enrich/unsup_c.py
+@@ -129,7 +129,7 @@ $$d_M(x,x')=\sqrt{(x-x')^TM(x-x')},\qquad M\succeq0.$$
+   ISLP 圖 12.9 在同一份資料上跑六次，得到三種不同的結果，目標值最小的是 235.8；
+   所以實務上要用多組隨機初始值各跑一次，留下目標函數最小的那一組。
+   講義同一頁的右圖則畫出不同 $K$ 的目標值，並在 $K=4$ 標出肘點（elbow）：從 3 群到 4 群目標值還降很多，4 群之後曲線明顯變平。
+-  最佳的目標值不會隨 $K$ 上升，所以不能直接挑目標值最小的 $K$；這條曲線怎麼讀，見下面的<a href="#w07-detail-kmeans-k">K 要取多少</a>。
++  這條曲線怎麼讀，見下面的<a href="#w07-detail-kmeans-k">K 要取多少</a>。
+   講義也提醒：K-means 和高斯混合模型關係很密切（見下面的收合）。</p>
+ '''
+ 
