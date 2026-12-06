@@ -1049,3 +1049,45 @@ importmap 的 integrity 要 Chrome 127 以上才會強制，舊瀏覽器仍拿�
 - 講義勘誤清單（README 最後一節）：p.45、p.46 的 t-SNE 公式已全部在 2026-12-01 晚間版講義修正。
 - exercises 的第三方解答連結屬全站 GEN 模板，是否改成收合要全站一起決定。
 - `HC.svg` 的 `toView`／`toData` 在 `xMidYMid meet` 下可能偏移，影響既有的拖曳元件。
+
+## 34. 第 12 章後半依學生問答補強，課程網站加教學意見調查（2026-12-06）
+
+使用者要求：
+- 先把教學意見調查的連結放上課程網站；
+- 再依 ChatGPT 分享對話 `6b14ea07-…`（33 問，講義 12 p.50–92）搭配講義補強第 12 章；
+- 在 Herdr pane 與審稿人討論。
+
+紀錄、job ID、33 問對照表、逐條處理與勘誤清單都在 `tools/verification/ch12-second-half-20261206/README.md`。
+
+**課程網站**
+- `phonchi/nsysu-math524` commit `f848e76`：`_lectures/14_week14.md` 正文最上方加一行粗體連結，指向 `https://selcrs.nsysu.edu.tw/tch_evaluate/`，英文標題與 math208 相同。
+
+**定案（grill）**
+- 只做增量補缺口，沿用 §32／§33 的範圍規則。
+- K-means++、Mini-batch K-means 與選 K 的證明只放收合。講義 p.67 右圖本身標了肘點，所以正文只描述那張圖。
+- 詞彙卡加 5 張（40→45），題庫加 3 題（8→11），不加元件。
+- 全章 speak-human-tw 直接潤稿，事後摘要。
+- 審稿只找 Fable 5.2 與 Astra 6.2 兩輪（成稿 → 複核）。
+- 驗證通過後 commit 並 push。
+
+**實作**：只改 `unsup_a.py`（潤稿）、`unsup_b.py`（Barnes–Hut 的近鄰與空間樹、perplexity 說法）、`unsup_c.py`（kmeans、hclust、density、practical 四節），以及兩個資料檔。
+
+**順帶修正的既有問題**
+- density 正文原本說 DBSCAN「沒有一組參數能同時把稀疏團和密集團分好」，但 `eps=2, min_samples=50` 就分得開。已改成重跑 Lab 得到的數字：雜訊 20 與 107，`eps=3` 時兩團合併。
+- `$h_1<h_2$` 的 `<h` 被 HTML 當成標籤，整段消失。之後在 HTML 裡寫小於號一律用 `&lt;` 或 `\lt`。
+- p 值段落原本把 Monte Carlo 檢定與 clusterboot 混在一起。
+
+**審閱**
+- 兩位最終都是「可定稿」。Astra 三輪，最後一輪只確認 A、B、C；Fable 兩輪。
+- `herdr_delegate.py` 起 Claude pane 時卡在 `--add-dir /` 的信任對話框；Fable 改用 `herdr agent start … -- --model claude-fable-5-2`，並請它把結果寫成檔案。
+
+**驗證**
+- `verify_ch12b.py` 19/19 PASS，`verify_unsup.py` 仍是 44/44。
+- validate 0 失敗；`--net` 只剩其他章既有的 4 個外部連結失敗。
+- check_* 全過；`check_lab_rendered` 與改動前相同。
+- 全站 browser_check 0 問題；展開全部收合後 mjx-merror 為 0。
+
+**交給使用者決定**
+- 講義勘誤清單（README 最後一節）：p.53 的「dense dataset」已過時；p.85 的參數和 Lab 不同。
+- 詞彙卡導言是全站共用模板，目前寫「整理本章講義與 ISLP」。若要把延伸卡也寫進導言，要全站一起決定。
+- 離線版 `dist/` 尚未重新打包（§25）。

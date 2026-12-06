@@ -32,7 +32,7 @@ def _completion(old):
   <p>資料矩陣常常有缺值。講義列了兩種常見做法，兩種都不太理想：
   <strong>把含缺值的列整列刪掉</strong>，會浪費資料，缺的比例一高就沒剩多少列；
   <strong>用該欄觀測值的平均填補</strong>雖然方便，卻完全<strong>沒有用到變數之間的相關</strong>。
-  如果某州的 Murder 缺了，但它的 Assault 與 Rape 都很高，欄平均顯然不是好答案。</p>
+  如果某州的 Murder 缺了，但它的 Assault 與 Rape 都很高，欄平均不是好答案。</p>
 
   <p>這一節用主成分來補值，叫做<strong>矩陣補全</strong>（matrix completion）。
   補好的矩陣可以再交給迴歸、LDA 之類的方法。只要每一欄至少有一個觀測值，演算法就能用欄平均起步並執行；講義與 ISLP 討論補值時的前提，是缺失<strong>隨機</strong>發生（missing at random）。即使符合這個前提，仍要檢查低秩假設與補值誤差。
@@ -339,7 +339,7 @@ $$\frac{\partial C}{\partial y_i}=4\sum_{j\ne i}(p_{ij}-q_{ij})\,w_{ij}\,(y_i-y_
   <h3 id="w07-tsne-params">五個參數</h3>
   <p>講義列了五個控制最佳化、因此也影響嵌入品質的參數：</p>
 ''' + table(["參數", "作用"], [
-        ["Perplexity $k$", "大致是 t-SNE 計算條件機率時考慮的近鄰數。越大考慮越多鄰居、對小結構越不敏感；一般取 5 到 50。"],
+        ["Perplexity $k$", "大致是每一點的有效鄰居數。越大，每點的鄰居分佈攤得越廣、對小結構越不敏感；一般取 5 到 50。"],
         ["Early exaggeration 係數", "前期把 $p_{ij}$ 乘上這個係數，讓演算法先用夠大的 $q_{ij}$ 去配大的 $p_{ij}$。可加快收斂；係數越大，自然的群之間空出的間隔越大。"],
         ["學習率", "太小會卡在不好的局部最小；太大會讓 KL 在最佳化中不降反升。opt-SNE 的經驗法則是取「樣本數 ÷ early exaggeration 係數」。"],
         ["最大迭代次數", "通常設得夠大就好，不太需要調。"],
@@ -389,7 +389,7 @@ $$k=2^{H(P_i)},\qquad H(P_i)=-\sum_jp_{j\mid i}\log_2p_{j\mid i}.$$
   <p><strong>Perplexity 要小心選。</strong>不同的 perplexity 會給出差異很大、呈現不同結構的圖。上面的 digits 元件切換 5 與 30 就看得到。</p>
   <p><strong>嵌入後的座標沒有意義，全域結構不被保留</strong>，而且每次跑的結果可能不同。用 PCA 的座標初始化（<code>init='pca'</code>，課程 Lab 就是這樣設）可以減輕這個問題。</p>
   <p><strong>密度也不被保留。</strong>圖上團的大小與緊密程度，不能拿來推論原始資料的分散程度。</p>
-  <p><strong>不適合一般的降維。</strong>嵌入維度超過二、三維時效果不好。精確版每一輪都要處理全部 $n^2$ 個點對；Barnes–Hut t-SNE 把成本降到 $O(n\log n)$，但只適用於二維或三維的嵌入；FIt-SNE 或 UMAP 可以處理更大的資料。</p>
+  <p><strong>不適合一般的降維。</strong>嵌入維度超過二、三維時效果不好。精確版每一輪都要處理全部 $n^2$ 個點對；Barnes–Hut t-SNE 把成本降到 $O(n\log n)$，但只適用於三維以下的嵌入；FIt-SNE 或 UMAP 可以處理更大的資料。</p>
   <p><strong>新資料點</strong>可以用 parametric t-SNE 加進既有的嵌入。</p>
   <p>t-SNE 很擅長呈現局部結構，是視覺化最好的工具之一；但雜訊也可能看起來像有結構，真的群也可能沒被看出來，所以一般<strong>不拿 t-SNE 來分群</strong>。UMAP 則可以當成前處理的方法。</p>
 '''
@@ -409,7 +409,10 @@ $$k=2^{H(P_i)},\qquad H(P_i)=-\sum_jp_{j\mid i}\log_2p_{j\mid i}.$$
 
     speed_detail = detail("w07-detail-tsne-speed", "加速與新資料：Barnes–Hut、FIt-SNE、parametric t-SNE 與 UMAP", r'''
 <h3>為什麼要加速</h3>
-<p>斥力項要對每個點加總所有其他點，精確計算每一輪是 $O(n^2)$。<strong>Barnes–Hut t-SNE</strong>（van der Maaten 2014）用四元樹或八元樹把遠處的一群點近似成一個點，成本降到 $O(n\log n)$；它只能嵌入到二維或三維，講義說的 angle 參數就是這個近似的鬆緊。<strong>FIt-SNE</strong> 用插值加上快速傅立葉轉換（FFT）近似斥力，成本約與 $n$ 成正比，但只支援一維與二維的嵌入。這些方法改變的是數值近似，讀圖的限制不變。</p>
+<p>精確的 t-SNE 每一輪要處理全部點對：每個 $y_i$ 都要加總其他 $n-1$ 點的作用力，在 $M$ 維的嵌入裡是 $O(Mn^2)$。<strong>Barnes–Hut t-SNE</strong>（van der Maaten 2014）把梯度的兩項分開加速。</p>
+<p><strong>吸引項靠近鄰。</strong>$p_{j\mid i}$ 隨距離以高斯的速度衰減，遠點的值幾乎是 0。Barnes–Hut t-SNE 只對每點最近的 $\lfloor 3u\rfloor$ 個鄰居計算 $p_{j\mid i}$（$u$ 是 perplexity；scikit-learn 取 $\min(n-1,\lfloor 3u+1\rfloor)$ 個），其餘設為 0，吸引項就只剩 $O(un)$ 項。原始的 t-SNE 沒有用近鄰搜尋，它對所有點對都算 $p_{j\mid i}$；perplexity 決定的是 $\sigma_i$，也就是有效鄰居大約有幾個，不是只取 $k$ 個鄰居。</p>
+<p><strong>斥力項靠空間樹。</strong>$q_{ij}$ 用重尾的 t 分佈，遠處的點加起來仍有不小的斥力，不能直接丟掉。Barnes–Hut 把低維嵌入放進四元樹（二維）或八元樹（三維），一團夠遠、夠小的點就用它們的中心代表，乘上點數算一次，成本降到約 $O(n\log n)$；講義說的 angle 參數就是「多遠、多小才能這樣近似」的門檻。樹的每個節點沿每一維對半切，有 $2^M$ 個子格：二維 4 個、三維 8 個、十維就是 1024 個。原論文說推廣到更高維不實際，因為樹的大小隨維度指數成長，所以 scikit-learn 在 <code>n_components</code> 大於 3 時直接報錯，要改用 <code>method='exact'</code>。輸入資料不必是稠密矩陣：兩種方法都接受 CSR 稀疏矩陣。scikit-learn 1.6 的預設 <code>init='pca'</code> 還不支援稀疏輸入，要改成 <code>init='random'</code>；1.8 已取消這個限制。</p>
+<p><strong>FIt-SNE</strong> 用插值加上快速傅立葉轉換（FFT）近似斥力，成本約與 $n$ 成正比，但只支援一維與二維的嵌入。這些方法改變的是數值近似，讀圖的限制不變。</p>
 <h3>新資料怎麼放進來</h3>
 <p>標準的 t-SNE 直接把每個 $y_i$ 當成自由參數最佳化，沒有一個從 $x$ 算出 $y$ 的函數，所以 scikit-learn 的 <code>TSNE</code> 沒有 <code>transform()</code>。<strong>Parametric t-SNE</strong>（van der Maaten 2009）改用一個神經網路 $y=f_\theta(x)$，以同樣的目標訓練 $\theta$，訓練完就能直接把新的 $x$ 映射進去；這也是講義說「可以用 parametric t-SNE 加入新資料點」的意思。</p>
 <h3>UMAP 與分群</h3>

@@ -1185,7 +1185,7 @@ $$\hat\ell_M=-\frac n2\Big[p\log(2\pi)+\sum_{m=1}^M\log\lambda_m+(p-M)\log\hat\s
   <span class="info-label">同單位時不一定要標準化</span>
   變數本來就同單位、而且尺度差異本身有意義時，縮成標準差 1 會把真實的變異差異抹掉。
   例如基因表現量：所有基因用同一種方法、同一個單位量測，某些基因變異大本身就是資訊。
-  Lab 對 NCI60 仍然做了 <code>StandardScaler()</code>，但也註明這裡其實可以合理主張不要縮放。
+  Lab 對 NCI60 仍然做了 <code>StandardScaler()</code>，但也註明這裡可以合理主張不要縮放。
 </div>
   <h3>二、符號：翻掉不影響任何結論</h3>
   <p>特徵值不重複時，每個負荷向量在<strong>正負號之外是唯一的</strong>：不同的軟體會算出相同的負荷向量，只是正負號可能相反。
@@ -1223,7 +1223,7 @@ $$\hat\ell_M=-\frac n2\Big[p\log(2\pi)+\sum_{m=1}^M\log\lambda_m+(p-M)\log\hat\s
   <span class="line">U, D, V = np.linalg.svd(X, full_matrices=<span class="num">False</span>)</span>
   <span class="line">U.shape, D.shape, V.shape</span></div>
   <div class="expected-out"><span class="eo-tag">預期輸出</span><pre>((50, 4), (4,), (4, 4))</pre></div>
-  <p class="dx-note"><code>full_matrices=False</code> 給出精簡的 SVD：$U$ 是 50×4、$D$ 只回傳 4 個奇異值。numpy 的第三個回傳值其實是 $V^T$，Lab 把它命名為 <code>V</code>，所以它的每一<strong>列</strong>才是一個負荷向量。</p>
+  <p class="dx-note"><code>full_matrices=False</code> 給出精簡的 SVD：$U$ 是 50×4、$D$ 只回傳 4 個奇異值。numpy 的第三個回傳值是 $V^T$，Lab 把它命名為 <code>V</code>，所以它的每一<strong>列</strong>才是一個負荷向量。</p>
   <span class="dx-src" data-lab-ch="12" data-lab-cells="48">來源：<a href="https://github.com/phonchi/nsysu-math524/blob/main/static_files/presentations/Ch12-unsup-lab-zh.ipynb" target="_blank" rel="noopener"><code>Ch12-unsup-lab-zh.ipynb</code></a></span>
 </div>
 <div class="deck-extra">
@@ -1333,7 +1333,7 @@ $$\frac1nZ^TZ=\Lambda_r^{-1/2}V_r^T\Big(\frac{X^TX}{n}\Big)V_r\Lambda_r^{-1/2}=\
   <p>資料矩陣常常有缺值。講義列了兩種常見做法，兩種都不太理想：
   <strong>把含缺值的列整列刪掉</strong>，會浪費資料，缺的比例一高就沒剩多少列；
   <strong>用該欄觀測值的平均填補</strong>雖然方便，卻完全<strong>沒有用到變數之間的相關</strong>。
-  如果某州的 Murder 缺了，但它的 Assault 與 Rape 都很高，欄平均顯然不是好答案。</p>
+  如果某州的 Murder 缺了，但它的 Assault 與 Rape 都很高，欄平均不是好答案。</p>
 
   <p>這一節用主成分來補值，叫做<strong>矩陣補全</strong>（matrix completion）。
   補好的矩陣可以再交給迴歸、LDA 之類的方法。只要每一欄至少有一個觀測值，演算法就能用欄平均起步並執行；講義與 ISLP 討論補值時的前提，是缺失<strong>隨機</strong>發生（missing at random）。即使符合這個前提，仍要檢查低秩假設與補值誤差。
@@ -1718,7 +1718,7 @@ $$\frac{\partial C}{\partial y_i}=4\sum_{j\ne i}(p_{ij}-q_{ij})\,w_{ij}\,(y_i-y_
   <p>講義列了五個控制最佳化、因此也影響嵌入品質的參數：</p>
 <div style="overflow-x:auto;"><table class="cmp-table" style="width:100%;font-size:.85rem;">
   <thead><tr><th>參數</th><th>作用</th></tr></thead>
-  <tbody><tr><td>Perplexity $k$</td><td>大致是 t-SNE 計算條件機率時考慮的近鄰數。越大考慮越多鄰居、對小結構越不敏感；一般取 5 到 50。</td></tr><tr><td>Early exaggeration 係數</td><td>前期把 $p_{ij}$ 乘上這個係數，讓演算法先用夠大的 $q_{ij}$ 去配大的 $p_{ij}$。可加快收斂；係數越大，自然的群之間空出的間隔越大。</td></tr><tr><td>學習率</td><td>太小會卡在不好的局部最小；太大會讓 KL 在最佳化中不降反升。opt-SNE 的經驗法則是取「樣本數 ÷ early exaggeration 係數」。</td></tr><tr><td>最大迭代次數</td><td>通常設得夠大就好，不太需要調。</td></tr><tr><td>Angle</td><td>只用在 Barnes–Hut 近似（精確版不用）。角度越大，越大的一片區域會被近似成一個點：速度快，但比較不準。</td></tr></tbody>
+  <tbody><tr><td>Perplexity $k$</td><td>大致是每一點的有效鄰居數。越大，每點的鄰居分佈攤得越廣、對小結構越不敏感；一般取 5 到 50。</td></tr><tr><td>Early exaggeration 係數</td><td>前期把 $p_{ij}$ 乘上這個係數，讓演算法先用夠大的 $q_{ij}$ 去配大的 $p_{ij}$。可加快收斂；係數越大，自然的群之間空出的間隔越大。</td></tr><tr><td>學習率</td><td>太小會卡在不好的局部最小；太大會讓 KL 在最佳化中不降反升。opt-SNE 的經驗法則是取「樣本數 ÷ early exaggeration 係數」。</td></tr><tr><td>最大迭代次數</td><td>通常設得夠大就好，不太需要調。</td></tr><tr><td>Angle</td><td>只用在 Barnes–Hut 近似（精確版不用）。角度越大，越大的一片區域會被近似成一個點：速度快，但比較不準。</td></tr></tbody>
 </table></div>
   <p>和其他流形學習方法一樣，t-SNE 靠距離判斷誰是鄰居，所有特徵要先放到同一個尺度。</p>
 
@@ -1817,7 +1817,7 @@ $$k=2^{H(P_i)},\qquad H(P_i)=-\sum_jp_{j\mid i}\log_2p_{j\mid i}.$$
   <p><strong>Perplexity 要小心選。</strong>不同的 perplexity 會給出差異很大、呈現不同結構的圖。上面的 digits 元件切換 5 與 30 就看得到。</p>
   <p><strong>嵌入後的座標沒有意義，全域結構不被保留</strong>，而且每次跑的結果可能不同。用 PCA 的座標初始化（<code>init='pca'</code>，課程 Lab 就是這樣設）可以減輕這個問題。</p>
   <p><strong>密度也不被保留。</strong>圖上團的大小與緊密程度，不能拿來推論原始資料的分散程度。</p>
-  <p><strong>不適合一般的降維。</strong>嵌入維度超過二、三維時效果不好。精確版每一輪都要處理全部 $n^2$ 個點對；Barnes–Hut t-SNE 把成本降到 $O(n\log n)$，但只適用於二維或三維的嵌入；FIt-SNE 或 UMAP 可以處理更大的資料。</p>
+  <p><strong>不適合一般的降維。</strong>嵌入維度超過二、三維時效果不好。精確版每一輪都要處理全部 $n^2$ 個點對；Barnes–Hut t-SNE 把成本降到 $O(n\log n)$，但只適用於三維以下的嵌入；FIt-SNE 或 UMAP 可以處理更大的資料。</p>
   <p><strong>新資料點</strong>可以用 parametric t-SNE 加進既有的嵌入。</p>
   <p>t-SNE 很擅長呈現局部結構，是視覺化最好的工具之一；但雜訊也可能看起來像有結構，真的群也可能沒被看出來，所以一般<strong>不拿 t-SNE 來分群</strong>。UMAP 則可以當成前處理的方法。</p>
 
@@ -1835,7 +1835,10 @@ $$k=2^{H(P_i)},\qquad H(P_i)=-\sum_jp_{j\mid i}\log_2p_{j\mid i}.$$
 <details class="qa-item reading-detail" id="w07-detail-tsne-speed"><summary>加速與新資料：Barnes–Hut、FIt-SNE、parametric t-SNE 與 UMAP</summary>
 <div class="detail-body">
 <h3>為什麼要加速</h3>
-<p>斥力項要對每個點加總所有其他點，精確計算每一輪是 $O(n^2)$。<strong>Barnes–Hut t-SNE</strong>（van der Maaten 2014）用四元樹或八元樹把遠處的一群點近似成一個點，成本降到 $O(n\log n)$；它只能嵌入到二維或三維，講義說的 angle 參數就是這個近似的鬆緊。<strong>FIt-SNE</strong> 用插值加上快速傅立葉轉換（FFT）近似斥力，成本約與 $n$ 成正比，但只支援一維與二維的嵌入。這些方法改變的是數值近似，讀圖的限制不變。</p>
+<p>精確的 t-SNE 每一輪要處理全部點對：每個 $y_i$ 都要加總其他 $n-1$ 點的作用力，在 $M$ 維的嵌入裡是 $O(Mn^2)$。<strong>Barnes–Hut t-SNE</strong>（van der Maaten 2014）把梯度的兩項分開加速。</p>
+<p><strong>吸引項靠近鄰。</strong>$p_{j\mid i}$ 隨距離以高斯的速度衰減，遠點的值幾乎是 0。Barnes–Hut t-SNE 只對每點最近的 $\lfloor 3u\rfloor$ 個鄰居計算 $p_{j\mid i}$（$u$ 是 perplexity；scikit-learn 取 $\min(n-1,\lfloor 3u+1\rfloor)$ 個），其餘設為 0，吸引項就只剩 $O(un)$ 項。原始的 t-SNE 沒有用近鄰搜尋，它對所有點對都算 $p_{j\mid i}$；perplexity 決定的是 $\sigma_i$，也就是有效鄰居大約有幾個，不是只取 $k$ 個鄰居。</p>
+<p><strong>斥力項靠空間樹。</strong>$q_{ij}$ 用重尾的 t 分佈，遠處的點加起來仍有不小的斥力，不能直接丟掉。Barnes–Hut 把低維嵌入放進四元樹（二維）或八元樹（三維），一團夠遠、夠小的點就用它們的中心代表，乘上點數算一次，成本降到約 $O(n\log n)$；講義說的 angle 參數就是「多遠、多小才能這樣近似」的門檻。樹的每個節點沿每一維對半切，有 $2^M$ 個子格：二維 4 個、三維 8 個、十維就是 1024 個。原論文說推廣到更高維不實際，因為樹的大小隨維度指數成長，所以 scikit-learn 在 <code>n_components</code> 大於 3 時直接報錯，要改用 <code>method='exact'</code>。輸入資料不必是稠密矩陣：兩種方法都接受 CSR 稀疏矩陣。scikit-learn 1.6 的預設 <code>init='pca'</code> 還不支援稀疏輸入，要改成 <code>init='random'</code>；1.8 已取消這個限制。</p>
+<p><strong>FIt-SNE</strong> 用插值加上快速傅立葉轉換（FFT）近似斥力，成本約與 $n$ 成正比，但只支援一維與二維的嵌入。這些方法改變的是數值近似，讀圖的限制不變。</p>
 <h3>新資料怎麼放進來</h3>
 <p>標準的 t-SNE 直接把每個 $y_i$ 當成自由參數最佳化，沒有一個從 $x$ 算出 $y$ 的函數，所以 scikit-learn 的 <code>TSNE</code> 沒有 <code>transform()</code>。<strong>Parametric t-SNE</strong>（van der Maaten 2009）改用一個神經網路 $y=f_\theta(x)$，以同樣的目標訓練 $\theta$，訓練完就能直接把新的 $x$ 映射進去；這也是講義說「可以用 parametric t-SNE 加入新資料點」的意思。</p>
 <h3>UMAP 與分群</h3>
@@ -1912,15 +1915,19 @@ $$k=2^{H(P_i)},\qquad H(P_i)=-\sum_jp_{j\mid i}\log_2p_{j\mid i}.$$
 <p>講義附錄列了三種做法。第一，把群標籤當成一個新的類別特徵：群把特徵之間複雜的關係切成較簡單的幾塊，模型可以一塊一塊學。第二，用到各群心的距離 $d_{i1},\dots,d_{iK}$ 當連續特徵；講義的例子是用經緯度分群，再加上 D_C0、…、D_C3 四欄距離。第三，對特徵分群後，用平均之類的 pooling 函數把同群的特徵合併（feature agglomeration，見<a href="#hclust">階層式分群</a>一節的收合）。</p>
 <p>群編號只是名稱，0、1、2 沒有大小順序，要當類別處理。做交叉驗證時，分群也要只在每個訓練折上擬合，否則測試資料的資訊會漏進特徵。</p>
 <h3>半監督學習：先分群，再標註代表點</h3>
-<p>標籤很少、未標記資料很多時，可以先分群，再請人標註最靠近群心的那幾筆。用這些代表點訓練，通常比隨機挑資料標註好。進一步把標籤傳給同一群的其他點，叫做標籤傳播（label propagation）。這依賴「同一群大致屬於同一類」的假設；一群裡混了不同類別時，錯誤也會跟著傳出去。</p>
+<p>標籤很少、未標記資料很多時，可以先分群，再請人標註最靠近群心的那幾筆。用這些代表點訓練，通常比隨機挑資料標註好。進一步把標籤傳給同一群的其他點，叫做標籤傳播（label propagation）。這依賴「同一群大致屬於同一類」的假設；群不等於類別，一群裡混了不同類別時，錯誤也會跟著傳出去。</p>
+<p>一群裡已標記的點若有不同類別，就不能直接把其中一個標籤傳給整群。常見的處理有幾種：多數決；軟標籤，依群內已知標籤的比例給機率，例如 3 個 A、1 個 B 就給 0.75 與 0.25；把 $K$ 調大，或只對這一群再分一次，看不同類別能不能分開；衝突太嚴重就先不傳。另一條路是不整群一起貼，改在相似度圖上逐點擴散標籤：scikit-learn 的 <code>LabelPropagation</code> 固定已知標籤，<code>LabelSpreading</code> 允許已知標籤稍微改變，比較能容忍標錯的資料。</p>
 <h3>乳癌組織樣本的例子</h3>
 <p>講義附錄的例子：$n$ 筆觀測是乳癌病人的組織樣本，$p$ 個特徵是腫瘤分期、分級等臨床量測，或基因表現量。若有理由相信樣本之間存在幾種未知的亞型，分群可以用來找出這些子群。這是非監督問題，因為我們要從資料本身找結構，沒有現成的亞型標籤。</p>
-<p class="source-links">本主題的講義來源與延伸閱讀：<a href="https://en.wikipedia.org/wiki/Cluster_analysis" target="_blank" rel="noopener">Wikipedia：Cluster analysis</a>。</p></div></details><details class="qa-item reading-detail" id="w07-detail-cluster-compare"><summary>scikit-learn 的分群方法比較圖怎麼讀</summary>
+<p class="source-links">本主題的講義來源與延伸閱讀：<a href="https://en.wikipedia.org/wiki/Cluster_analysis" target="_blank" rel="noopener">Wikipedia：Cluster analysis</a>、<a href="https://scikit-learn.org/stable/modules/semi_supervised.html" target="_blank" rel="noopener">scikit-learn：Semi-supervised learning</a>。</p></div></details><details class="qa-item reading-detail" id="w07-detail-cluster-compare"><summary>scikit-learn 的分群方法比較圖怎麼讀（含 Mini-batch K-means）</summary>
 <div class="detail-body">
 <p>講義引用了 scikit-learn 使用手冊的分群總覽：同一組模擬資料（同心圓、彎月、幾團斑點、均勻雜訊）跑過十多種方法並排比較。讀這張圖時，可以先問三件事：方法要不要先給群數；能不能處理非球狀的群；擬合後能不能直接替新資料指派群。K-means、高斯混合模型可以對新點預測群；DBSCAN、HDBSCAN、譜分群與凝聚式分群只替訓練資料貼標籤，沒有直接的 predict。</p>
-<p>圖中另外幾個方法的想法：MiniBatch K-means 每次只用一小批資料更新群心，速度快，但每一輪不保證整份資料的目標都下降。BIRCH 先把資料壓成可合併的小摘要 $(N,\sum x_i,\sum\|x_i\|^2)$，再對摘要分群。Affinity propagation 在點之間傳遞「誰適合當代表點」的訊息，挑出代表點（exemplar）。這些模擬資料上的表現只說明各方法的偏好，沒有哪一種方法在所有資料上都最好。</p>
+<p>圖中另外幾個方法的想法：MiniBatch K-means 每次隨機抽一小批資料（scikit-learn 預設 1024 筆），把批內每一點指派給最近的群心，再把群心往這些點移一點：</p>
+$$\mu_k\leftarrow(1-\eta_k)\,\mu_k+\eta_k\,x_i,\qquad \eta_k=\frac{1}{N_k},$$
+<p>$N_k$ 是到目前為止分到第 $k$ 群的累計樣本數（同一筆被抽到幾次就算幾次）。各筆權重相同、群心沒有被重新初始化時，群心一直等於「所有分到它的樣本」的平均；它也正好是對 $\tfrac12\|x_i-\mu_k\|^2$ 做一步學習率 $1/N_k$ 的隨機梯度下降（Sculley 2010），因為這個損失對 $\mu_k$ 的梯度是 $\mu_k-x_i$。所以它不只是抽一個子樣本跑一般的 K-means，而是邊抽邊更新，學習率隨累計樣本數變小。每一批只要 $O(bKp)$ 的計算（$b$ 是批量），速度快，代價是每一步不保證整份資料的目標下降，結果通常比完整的 K-means 稍差。</p>
+<p>BIRCH 先把資料壓成可合併的小摘要 $(N,\sum x_i,\sum\|x_i\|^2)$，再對摘要分群。Affinity propagation 在點之間傳遞「誰適合當代表點」的訊息，挑出代表點（exemplar）。這些模擬資料上的表現只說明各方法的偏好，沒有哪一種方法在所有資料上都最好。</p>
 <p>K-means 的互動視覺化（Naftali Harris）可以自己放點、看每一輪指派與更新；若隨機挑 $K$ 個點當初始群心，而且 $K$ 個真實群的大小相近，這 $K$ 個點剛好各落在不同真實群的機率約為 $K!/K^K$，$K$ 一大就很小，這也是要多跑幾組初始值的原因。</p>
-<p class="source-links">本主題的講義來源與延伸閱讀：<a href="https://scikit-learn.org/stable/modules/clustering.html" target="_blank" rel="noopener">scikit-learn：Clustering 使用手冊</a>、<a href="https://www.naftaliharris.com/blog/visualizing-k-means-clustering/" target="_blank" rel="noopener">Naftali Harris：K-means 互動視覺化</a>。</p></div></details><details class="qa-item reading-detail" id="w07-detail-metric-learning"><summary>距離學習（metric learning）</summary>
+<p class="source-links">本主題的講義來源與延伸閱讀：<a href="https://scikit-learn.org/stable/modules/clustering.html" target="_blank" rel="noopener">scikit-learn：Clustering 使用手冊</a>、<a href="https://www.naftaliharris.com/blog/visualizing-k-means-clustering/" target="_blank" rel="noopener">Naftali Harris：K-means 互動視覺化</a>、<a href="https://scikit-learn.org/stable/modules/clustering.html#mini-batch-k-means" target="_blank" rel="noopener">scikit-learn：Mini Batch K-Means</a>。</p></div></details><details class="qa-item reading-detail" id="w07-detail-metric-learning"><summary>距離學習（metric learning）</summary>
 <div class="detail-body">
 <p>講義提到，若不知道該用什麼相似度，可以考慮 metric learning：從資料學一個 Mahalanobis 型的距離</p>
 $$d_M(x,x')=\sqrt{(x-x')^TM(x-x')},\qquad M\succeq0.$$
@@ -1953,19 +1960,32 @@ $$d_M(x,x')=\sqrt{(x-x')^TM(x-x')},\qquad M\succeq0.$$
   <p>右邊只看每一點到自己群心的距離。步驟 2(a) 取平均，正是讓每群右邊最小的位置；
   步驟 2(b) 把點改派到更近的形心，也只會讓它那一項變小。所以目標函數每一步都<strong>不會增加</strong>，
   指派不再改變時演算法停下來。</p>
+  <p>式 12.18 也看得出 $W(C_k)$ 和一般的變異數差在哪。固定一個特徵 $j$，右邊屬於 $j$ 的那一項 $\sum_{i\in C_k}(x_{ij}-\bar x_{kj})^2$ 除以 $|C_k|-1$，就是這個特徵在這一群裡的樣本變異數 $s_{kj}^2$（群裡至少要有兩點），所以
+  $W(C_k)=2(|C_k|-1)\sum_{j}s_{kj}^2$。它沒有除掉群的大小，量的是整群的總分散：兩群一樣分散時，點多的那群在目標裡占的分量比較大，
+  相當於每一筆觀測的分量相同。</p>
   <p>ISLP 圖 12.8 一步步畫出這個過程：一開始的形心幾乎重疊在一起，因為初始指派是隨機的；
   之後每一輪，形心逐漸分開。</p>
   <p>停下來的地方是<strong>局部</strong>最佳，不一定是全域最小，結果取決於步驟 1 的隨機指派。
   ISLP 圖 12.9 在同一份資料上跑六次，得到三種不同的結果，目標值最小的是 235.8；
-  講義同一頁的右圖則比較不同 $K$ 的目標值。
   所以實務上要用多組隨機初始值各跑一次，留下目標函數最小的那一組。
+  講義同一頁的右圖則畫出不同 $K$ 的目標值，並在 $K=4$ 標出肘點（elbow）：從 3 群到 4 群目標值還降很多，4 群之後曲線明顯變平。
+  最佳的目標值不會隨 $K$ 上升，所以不能直接挑目標值最小的 $K$；這條曲線怎麼讀，見下面的<a href="#w07-detail-kmeans-k">K 要取多少</a>。
   講義也提醒：K-means 和高斯混合模型關係很密切（見下面的收合）。</p>
 <details class="qa-item reading-detail" id="w07-detail-kmeans-advanced"><summary>K-means 的分割數、停止條件與證明</summary>
 <div class="detail-body">
 <h3>停止條件</h3>
-<p>實作上要約定兩件事：某一群變成空的怎麼辦（例如重新初始化），以及一點到兩個形心一樣近時怎麼分（例如保留原指派）。在各群都非空、同距時保留原指派的前提下，每一個沒有停止的步驟都會嚴格降低目標；而指派方式只有有限多種，所以一定會停。若用重新初始化處理空群，這個論證要另外處理。停下來的分割是兩步交替的固定點，不保證是全域最小。</p>
+<p>實作上要約定兩件事：某一群變成空的怎麼辦（例如重新初始化），以及一點到兩個形心一樣近時怎麼分（例如保留原指派）。在各群都非空、同距時保留原指派的前提下，每一個沒有停止的步驟都會嚴格降低目標；而指派方式只有有限多種，所以一定會停。若用重新初始化處理空群，這個論證要另外處理。停下來的分割是兩步交替的固定點，不保證是全域最小。固定點只代表「單獨改指派」或「單獨移群心」都無法再降低目標；同時改動指派與群心，仍可能找到更小的值。ISLP 圖 12.9 裡目標值 310.9 與 320.9 的兩次結果都停住了，但 235.8 更小。</p>
+<h3>一維的小例子</h3>
+<p>這裡的目標是各點到<strong>所屬</strong>群心的平方和。群心取群平均時，依式 12.18 它正好是 $\sum_k W(C_k)$ 的一半，最小化哪一個都一樣；演算法停下來時，它也就是 scikit-learn 的 inertia（各點到最近群心的平方和）。為了數字好算，從任意一組群心與指派開始：四個點 $1,3,7,9$，$K=2$，群心是 $2$ 與 $6$，而 $7$ 還掛在群心 $2$ 那一群，目標是 $1+1+25+9=36$。指派步把 $7$ 改派給比較近的 $6$，目標變成 $1+1+1+9=12$。更新步把群心移到群平均 $2$ 與 $8$，目標再降到 $1+1+1+1=4$。之後指派不再改變，演算法停下來。改用式 12.17 的 $\sum_k W(C_k)$ 計算，最後兩群 $\{1,3\}$、$\{7,9\}$ 的值是 $4+4=8$。</p>
 <details class="qa-item proof" id="w07proof-kmeans"><summary>證明：群內兩兩距離、群心與單調性</summary>
-<div class="qa-a"><p>對非空群 $C$，設 $m=|C|$。展開兩兩平方距離：</p>$$\sum_{i,j\in C}\|x_i-x_j\|^2=2m\sum_i\|x_i\|^2-2\Big\|\sum_ix_i\Big\|^2=2m\sum_i\|x_i-\bar x_C\|^2.$$<p>除以 $m$ 即得正文恆等式。固定指派時，$\sum_{i\in C}\|x_i-c\|^2=\sum_i\|x_i-\bar x_C\|^2+m\|c-\bar x_C\|^2$，所以取平均最優。固定中心時，把每點指派給最近中心逐項最小化距離；兩步都不增。此結論假設更新中群仍非空，並以一致方式處理同距情況。</p></div></details></div></details><div class="viz-layout" data-provenance="simulation" data-source-note="依 Ch12 lab 的三群模擬設定與 K-means 目標函數製作；初始值由固定種子控制。">
+<div class="qa-a"><p>對非空群 $C$，設 $m=|C|$。展開兩兩平方距離：</p>$$\sum_{i,j\in C}\|x_i-x_j\|^2=2m\sum_i\|x_i\|^2-2\Big\|\sum_ix_i\Big\|^2=2m\sum_i\|x_i-\bar x_C\|^2.$$<p>除以 $m$ 即得正文恆等式。固定指派時，$\sum_{i\in C}\|x_i-c\|^2=\sum_i\|x_i-\bar x_C\|^2+m\|c-\bar x_C\|^2$，所以取平均最優。固定中心時，把每點指派給最近中心逐項最小化距離；兩步都不增。此結論假設更新中群仍非空，並以一致方式處理同距情況。</p></div></details></div></details><details class="qa-item reading-detail" id="w07-detail-kmeans-k"><summary>K 要取多少：最佳目標值不會隨 K 上升，手肘法只是經驗法則</summary>
+<div class="detail-body">
+<p>令 $J_K^*$ 是 $K$ 群時目標函數的全域最小值。這裡用 scikit-learn 的 inertia，也就是各點到最近群心的平方和；它的全域最小值剛好是式 12.17 全域最小值的一半：</p>
+$$J_K^*=\min_{\mu_1,\dots,\mu_K}\sum_{i=1}^{n}\min_{1\le k\le K}\|x_i-\mu_k\|^2 .$$
+<p>多給一個群心，每一點到最近群心的距離只會變短或不變，所以 $J_{K+1}^*\le J_K^*$；$n$ 個相異點分成 $n$ 群時 $J_n^*=0$。因此不能直接挑目標值最小的 $K$：最大的 $K$ 一定讓最佳目標值降到最低（也可能和較小的 $K$ 並列）。</p>
+<p><strong>手肘法</strong>把目標值對 $K$ 畫出來，找下降幅度 $\Delta_K=J_K-J_{K+1}$ 突然變小的地方。在那之前，多一群能把原本混在一起的子群分開，目標值大降；在那之後，只是把已經很緊密的群再切開，降得有限。這和挑主成分個數時看<a href="#pve">碎石圖的肘點</a>是同一個想法。它只是經驗法則：$J_K^*$ 一定單調不增，但 $\Delta_K$ 不一定愈來愈小，曲線可能沒有明顯的肘點，也可能有好幾個。</p>
+<p>實際跑出來的曲線還可能往上翹，因為每個 $K$ 跑到的都是局部最佳。本站的模擬：五團資料、200 點，$K=2$ 跑 30 組初始值最好是 5938.2；$K=3$ 用隨機初始值只跑一次（<code>random_state=7</code>）停在 7396.4，比 $K=2$ 還大；$K=3$ 跑 30 組則降到 1836.2。所以畫這條曲線時，每個 $K$ 都要多跑幾組初始值。其他選 $K$ 的指標，例如輪廓係數，見實務問題一節的<a href="#w07-detail-cluster-metrics">分群的評估指標</a>。</p>
+<p class="source-links">本主題的講義來源與延伸閱讀：<a href="https://scikit-learn.org/stable/modules/clustering.html#k-means" target="_blank" rel="noopener">scikit-learn：K-means</a>。</p></div></details><div class="viz-layout" data-provenance="simulation" data-source-note="依 Ch12 lab 的三群模擬設定與 K-means 目標函數製作；初始值由固定種子控制。">
   <div>
     <div class="viz-panel">
       <svg class="viz-svg" id="w07kmSvg" height="330"></svg>
@@ -2033,8 +2053,8 @@ $$u_{ik}=\left[\sum_{\ell=1}^{K}\left(\frac{\|x_i-c_k\|}{\|x_i-c_\ell\|}\right)^
 <p>$m$ 愈接近 1，隸屬度愈接近 0 或 1，結果趨近 K-means；沒有其他資訊時常取 $m=2$。這裡的隸屬度是由距離定出的權重，不是高斯混合模型那種後驗機率。</p>
 <p class="source-links">本主題的講義來源與延伸閱讀：<a href="https://en.wikipedia.org/wiki/Fuzzy_clustering" target="_blank" rel="noopener">Wikipedia：Fuzzy clustering</a>。</p></div></details><div class="qa-box">
   <div class="qa-head">觀念釐清</div>
-<details class="qa-item"><summary>Q：K-means 為什麼每次跑可能給不同答案？該怎麼辦？</summary>
-    <div class="qa-a"><p>因為演算法 12.2 的第 1 步是<strong>隨機</strong>指派。之後每一步只保證目標函數不增加，不保證走到全域最小；停在哪一個局部最佳，取決於初始指派。候選指派至多 $K^n$ 種，沒有已知的快速方法能保證找到全域最小，所以實務上接受局部最佳，再用多組初始值降低風險。</p><p>ISLP 圖 12.9 把同一份資料跑六次，得到三個不同的局部最佳：目標函數 235.8（四次）、310.9、320.9，其中 235.8 把三群分得最開。若只跑一次、剛好停在 320.9，程式不會提醒你。</p><p>標準做法是<strong>多重初始化</strong>：跑很多組初始值，回報目標函數最小的那一次。Lab 的 <code>n_init=20</code> 就是這件事；再設 <code>random_state</code> 讓結果可重現。上面元件的「換初始值」按鈕按幾次，就看得到這個現象。</p></div>
+<details class="qa-item"><summary>Q：K-means 為什麼每次跑可能給不同答案？該怎麼辦？（多重初始化與 K-means++）</summary>
+    <div class="qa-a"><p>因為演算法 12.2 的第 1 步是<strong>隨機</strong>指派。之後每一步只保證目標函數不增加，不保證走到全域最小；停在哪一個局部最佳，取決於初始指派。候選指派至多 $K^n$ 種，沒有已知的快速方法能保證找到全域最小，所以實務上接受局部最佳，再用多組初始值降低風險。</p><p>ISLP 圖 12.9 把同一份資料跑六次，得到三個不同的局部最佳：目標函數 235.8（四次）、310.9、320.9，其中 235.8 把三群分得最開。若只跑一次、剛好停在 320.9，程式不會提醒你。</p><p>標準做法是<strong>多重初始化</strong>：跑很多組初始值，回報目標函數最小的那一次。Lab 的 <code>n_init=20</code> 就是這件事；再設 <code>random_state</code> 讓結果可重現。上面元件的「換初始值」按鈕按幾次，就看得到這個現象。</p><p>另一個做法是把初始值選好一點。scikit-learn 的 <code>KMeans</code> 預設 <code>init='k-means++'</code>，所以 Lab 的 <code>n_init=20</code> 是換 20 組用 K-means++ 挑出的初始群心，留目標值最小的那次。原版 K-means++ 的第一個群心從資料點裡均勻抽一個；之後每一點被選為下一個群心的機率是 $D(x_i)^2/\sum_jD(x_j)^2$，$D(x_i)$ 是它到目前最近群心的距離。例如四個點 $0,1,10,11$，第一個群心抽到 $0$，下一個群心落在 $1,10,11$ 的機率是 $1:100:121$。離現有群心愈遠愈容易被選，初始群心因此分散在不同的群。它用機率抽，不固定取最遠的點，比較不會每次都被同一個離群值帶走；但離群值離得遠，仍可能被抽中。scikit-learn 用的是貪婪版：每一步按這個機率抽 $2+\lfloor\ln K\rfloor$ 個候選，留下讓目標值最小的那個。Arthur 與 Vassilvitskii（2007）證明，光是原版 K-means++ 的初始群心，目標值的期望就不超過全域最小值的 $8(\ln K+2)$ 倍；之後的迭代仍然只保證局部最佳。</p><p>延伸閱讀：<a href="https://theory.stanford.edu/~sergei/papers/kMeansPP-soda.pdf" target="_blank" rel="noopener">Arthur &amp; Vassilvitskii（2007）：k-means++</a>。</p></div>
   </details>
 <details class="qa-item"><summary>Q：PCA 與分群都在「找結構」，差在哪？</summary>
     <div class="qa-a"><p>差在產出的東西是<strong>連續</strong>還是<strong>離散</strong>。PCA 給每一筆資料一組新的連續座標（得分），資料在低維空間裡還是一片雲；分群給每一筆資料一個離散的群編號，雲被切成幾塊。</p><p>對應的假設也不同。PCA 假設「大部分變異集中在少數幾個方向」，它不假設資料裡有子群。如果真的只有一片橢圓形的雲，PCA 照樣給你很有用的答案。分群則假設「資料由幾個同質的子群組成」，如果實際上是連續漸變的，切出來的界線就是人造的。</p><p>實務上兩者常常串起來用，而且順序有講究：<strong>先 PCA 再分群</strong>是很常見的做法（Lab 就對 NCI60 的前五個得分向量做階層式分群），理由是前幾個主成分可以看成資料的低雜訊版本。反過來也有用：分群完之後，用前兩個主成分的散佈圖把群畫出來，因為 p > 2 的時候你沒別的辦法看。</p></div>
@@ -2070,7 +2090,7 @@ $$u_{ik}=\left[\sum_{\ell=1}^{K}\left(\frac{\|x_i-c_k\|}{\|x_i-c_\ell\|}\right)^
 </div>
 
   <h3 id="w07-read-dendro">怎麼讀樹狀圖</h3>
-  <p>在某個高度水平切一刀，切到幾條垂直線就得到幾群；往上切群數變少，往下切變多，一棵樹可以給出任何想要的群數。
+  <p>在某個高度水平切一刀，切到幾條垂直線就得到幾群；往上切群數變少，往下切變多；合併高度逐次嚴格上升時，水平切樹可以得到 1 到 $n$ 之間任何群數。
   實務上常看著合併高度，用肉眼挑一個合理的群數。講義的例子：45 個二維觀測，用 complete linkage 與歐氏距離分群，
   切在高度 9 得到兩群，切在高度 5 得到三群（ISLP 圖 12.11）。</p>
 
@@ -2086,7 +2106,9 @@ $$u_{ik}=\left[\sum_{\ell=1}^{K}\left(\frac{\|x_i-c_k\|}{\|x_i-c_\ell\|}\right)^
 </div>
 
   <h3 id="w07-nested">「階層」是一個假設</h3>
-  <p>切低一點得到的群，一定包在切高一點得到的某個群裡面，這就是「階層」的意思。
+  <p>切低一點得到的群，一定包在切高一點得到的某個群裡面，這就是「階層」的意思：切線高度 $h_1 &lt; h_2$ 時，
+  高度 $h_1$ 的每一群 $C^{(h_1)}_i$ 都包含在高度 $h_2$ 的某一群裡，$C^{(h_1)}_i\subseteq C^{(h_2)}_j$，
+  因為由下往上只有合併、沒有拆開。K-means 沒有這個保證：分別跑 $K=2$ 與 $K=3$，同一群的點可能被拆到不同群。
   但真實的群不一定有這種巢狀結構。ISLP 的例子：一群人由美國人、日本人、法國人組成，男女各半。
   最好的兩群可能按性別分，最好的三群可能按國籍分；三群並不是從兩群再切一刀得來的，
   一棵樹狀圖沒辦法同時表達這兩種分法。這時階層式分群的結果可能不如 K-means 準確。</p>
@@ -2100,8 +2122,11 @@ $$u_{ik}=\left[\sum_{\ell=1}^{K}\left(\frac{\|x_i-c_k\|}{\|x_i-c_\ell\|}\right)^
   <p>講義引用的比較（取自 scikit-learn 的示範）整理了幾條經驗法則。凝聚式分群有「富者愈富」的傾向，
   群的大小常常很不平均；在那組比較裡 single linkage 最嚴重，Ward 得到的群大小最均勻。但 Ward 只能配歐氏距離，
   要用其他相異度時，average linkage 是不錯的替代。single linkage 對雜訊不穩健，
-  不過計算非常有效率，對非球狀的群也可能表現得好。ISLP 補充：complete 與 average 給的樹通常比較平衡，
+  不過計算很有效率，對非球狀的群也可能表現得好。ISLP 補充：complete 與 average 給的樹通常比較平衡，
   統計上較常用。</p>
+  <p>為什麼 single 容易把相隔很遠的點串成一群，complete 不會？在高度 $h$ 切一刀，single 得到的群是把「距離不超過 $h$ 的點對」連起來之後的連通塊：
+  只要有一串點彼此相鄰，兩端相隔多遠都在同一群，這就是鏈狀效應。complete 得到的群，任兩點的距離都不超過 $h$，群的直徑被切線高度限制住。
+  打個比方，single 是「朋友的朋友就算同一群」，complete 要求「群裡每個人彼此都熟」。所以 complete 限制的是群的直徑，點數多的群照樣可能出現。</p>
   <p>linkage 之前，還要先選觀測之間的相異度（歐氏距離或相關係數距離），
   這會影響所有分群方法，放在<a href="#practical">分群的實務問題</a>一節。</p>
   <p>下面的元件用同一份模擬資料比較四種 linkage。換成 single，觀察樹如何變成鏈狀：</p>
@@ -2151,7 +2176,7 @@ $$u_{ik}=\left[\sum_{\ell=1}^{K}\left(\frac{\|x_i-c_k\|}{\|x_i-c_\ell\|}\right)^
   <div class="quiz-options" id="qHcOptions"><div class="quiz-opt" data-correct="false" data-fb="這是最常見的誤讀。相鄰只是某一種排法的結果；ISLP 圖 12.12 就是專門用來打破這個直覺的例子。" onclick="quizCheck('qHc', this)"><span class="opt-letter">(A)</span> 第 7 號，因為在樹狀圖上相鄰代表被歸在同一個小群</div><div class="quiz-opt" data-correct="true" data-fb="對。水平位置完全沒有意義。每個合併點的左右兩支都可以對調，n 個葉子有 2^(n−1) 種等價畫法。只有縱軸的高度帶資訊。" onclick="quizCheck('qHc', this)"><span class="opt-letter">(B)</span> 第 20 號，因為相似度看的是「第一次合併的高度」，2 比 8 低</div><div class="quiz-opt" data-correct="false" data-fb="不對。樹狀圖&lt;strong&gt;可以&lt;/strong&gt;比較個別觀測值，方法就是看它們第一次合併的高度。那個高度正是兩群合併時的相異度。" onclick="quizCheck('qHc', this)"><span class="opt-letter">(C)</span> 看不出來，樹狀圖只能看群數，不能比較個別觀測值</div></div>
   <div class="quiz-feedback" id="qHcFeedback"></div>
 </div>
-<details class="qa-item reading-detail" id="w07-detail-hclust-advanced"><summary>深入階層方法：Ward 的增加量、分裂式與特徵分群</summary>
+<details class="qa-item reading-detail" id="w07-detail-hclust-advanced"><summary>深入階層方法：Ward 的增加量、反轉、分裂式與特徵分群</summary>
 <div class="detail-body">
 <h3>Ward 的合併成本</h3>
 <p>Ward linkage 每次選擇讓群內平方和增加最少的兩群合併。合併 $A$、$B$ 增加的平方和是</p>
@@ -2159,6 +2184,10 @@ $$\Delta(A,B)=\frac{|A|\,|B|}{|A|+|B|}\,\|\bar x_A-\bar x_B\|^2 .$$
 <p>它同時看群心距離與群的大小：兩個大群即使群心不太遠，合併成本也高，所以 Ward 傾向先併小群，群的大小也比較平均。推導用到平方和分解，只對歐氏距離成立，這就是不能隨意把相關係數距離代進 Ward 的原因。</p>
 <details class="qa-item proof" id="w07proof-ward"><summary>證明：Ward 的平方和增加量</summary>
 <div class="qa-a"><p>令 $a=|A|,b=|B|$，合併中心 $\mu=(a\mu_A+b\mu_B)/(a+b)$。對各群使用平方和分解，合併後減去原群內平方和得到 $a\|\mu_A-\mu\|^2+b\|\mu_B-\mu\|^2$。代入 $\mu_A-\mu=b(\mu_A-\mu_B)/(a+b)$ 與 $\mu_B-\mu=-a(\mu_A-\mu_B)/(a+b)$，整理即得 $ab\|\mu_A-\mu_B\|^2/(a+b)$。這使用歐氏平方距離，不能任意把其他 dissimilarity 填入同一推導。</p></div></details>
+<h3>centroid 的反轉：三點的例子</h3>
+<p>三點 $A=(-1,0)$、$B=(1,0)$、$C=(0,1.8)$。$d(A,B)=2$，$d(A,C)=d(B,C)=\sqrt{1+1.8^2}\approx2.06$，所以先合併 $A$、$B$，高度 2。合併後的形心是 $(0,0)$，到 $C$ 只有 $1.8$，下一次合併的高度 $1.8$ 比上一次低，樹狀圖上的線往下長，這就是反轉。群的巢狀結構還在，壞掉的是「合併高度一路不降」，切線因此難以解讀。</p>
+<p>single、complete、average 與 Ward 不會這樣。若 $A$、$B$ 是目前最近的一對，single 的新距離 $\min\{d(A,C),d(B,C)\}$、complete 的 $\max$、average 的加權平均都不小於 $d(A,B)$，Ward 也有同樣的性質，所以合併高度不會下降。centroid（以及 median linkage）的新距離可以比兩者都小。</p>
+<p>同樣用一維的例子看 single 與 complete 的差別：五個點 $0,1,2,3,4$，切在高度 $1.5$。相鄰兩點都只差 1，single 把五點連成一群；complete 的群直徑不能超過 1.5，切出三群，例如 $\{0,1\}$、$\{2,3\}$、$\{4\}$。相鄰距離都一樣，先併哪一對由同距時的規則決定，但一定是兩對加一個單點。這也是同高度合併的例子：single 的樹從五群直接跳到一群，切不出中間的群數。</p>
 <h3>分裂式（divisive）分群</h3>
 <p>分裂式由上往下：全部資料先是一群，每一輪挑一群切成兩群。一種常見做法是：在目前直徑最大的群裡，找出和其他點平均相異度最大的點，讓它另立新群；接著把「到原群的平均距離減去到新群的平均距離」為正、而且最大的點一顆顆移過去，直到沒有點值得移動。重複這個步驟直到每點自成一群或達到指定群數。另一個看法：在最小生成樹上反覆切掉最長的邊，得到的就是 single linkage 的樹。</p>
 <h3>對特徵分群：FeatureAgglomeration</h3>
@@ -2235,13 +2264,13 @@ $$\Delta(A,B)=\frac{|A|\,|B|}{|A|+|B|}\,\|\bar x_A-\bar x_B\|^2 .$$
   <p>講義用<a href="#kmeans">好的探索式分群演算法</a>那四個條件來看 DBSCAN：</p>
 <div style="overflow-x:auto;"><table class="cmp-table" style="width:100%;font-size:.85rem;">
   <thead><tr><th>條件</th><th>DBSCAN</th></tr></thead>
-  <tbody><tr><td>寧可不給答案，也不要給錯</td><td>群不必是球狀，雜訊也不會被硬塞進群裡。但密度差很多的群，可能沒有一組參數能同時處理好</td></tr><tr><td>參數直覺</td><td>$\varepsilon$ 是距離值，實務上既不直覺，也不容易選對</td></tr><tr><td>群要穩定</td><td>同一組參數多跑幾次，結果相同（共享邊界點除外），對子樣本也大致穩定；但 $\varepsilon$ 與 minPts 一變，結果可能變很多</td></tr><tr><td>效能</td><td>很有效率，能處理的資料量比大多數分群方法大</td></tr></tbody>
+  <tbody><tr><td>寧可不給答案，也不要給錯</td><td>群不必是球狀，雜訊也不會被硬塞進群裡。但密度差很多的群，可能沒有一組參數能同時處理好</td></tr><tr><td>參數直覺</td><td>$\varepsilon$ 是距離值，實務上既不直覺，也不容易選對</td></tr><tr><td>群要穩定</td><td>同一組參數多跑幾次，結果相同（共享邊界點除外）；參數重新調過的話，對子樣本也大致穩定。但 $\varepsilon$ 與 minPts 一變，結果可能變很多</td></tr><tr><td>效能</td><td>很有效率，能處理的資料量比大多數分群方法大</td></tr></tbody>
 </table></div>
   <p>在上面的元件把 minPts 固定在 4，比較三個 ε：0.55 時兩個密盤已經成群，上方稀疏的那群卻全是雜訊；
   0.65 時三群並存，一直到 1.45 都還是三群；到 1.50，橋點把三群接成一群（左上的孤點仍是雜訊）。
-  這份資料剛好有一段 ε 能同時處理密集與稀疏的群。Lab 在雙密度資料上換了四組 <code>eps</code> 與 <code>min_samples</code>，
-  沒有一組能同時把稀疏團和密集團分好。
-  這正是 HDBSCAN 要解決的問題。</p>
+  這份資料剛好有一段 ε 能同時處理密集與稀疏的群。Lab 在雙密度資料上換了四組 <code>eps</code> 與 <code>min_samples</code>，重跑它的程式可以看到：
+  <code>eps=2</code> 時兩團分得開，但 <code>min_samples</code> 從 50 加到 100，稀疏那團被標成雜訊的點從 20 個變成 107 個；
+  <code>eps=3</code> 時兩團併成一群。換一組參數，答案就大不相同，這正是 HDBSCAN 要解決的問題。</p>
 
   <h3 id="w07-hdbscan">HDBSCAN：讓密度不同的群並存</h3>
   <p>HDBSCAN（hierarchical DBSCAN）的目標就是處理密度不同的群。它把 DBSCAN 改成階層式：
@@ -2249,7 +2278,7 @@ $$\Delta(A,B)=\frac{|A|\,|B|}{|A|+|B|}\,\|\bar x_A-\bar x_B\|^2 .$$
   最後從樹上挑出存在得最久、最穩定的那些群，沒被選進去的點就是雜訊。</p>
   <p>它不需要 $\varepsilon$，改用 <code>min_cluster_size</code>：分裂出來的一支小於這個大小時，
   當作「點從群裡脫落」，而不是長出新群。這個參數比 $\varepsilon$ 好選得多，很適合探索式分析。
-  Lab 在同一份兩團資料上換四個 <code>min_cluster_size</code>，結果比 DBSCAN 穩定。</p>
+  Lab 在同一份兩團資料上換四個 <code>min_cluster_size</code>，兩團一直都在，變的是外圍有多少點被當成雜訊（原因見下面的<a href="#w07-detail-density-lab">原 Lab</a>收合）。</p>
 <div class="quiz-box">
   <div class="quiz-label">QUIZ · DBSCAN 的三種點</div>
   <p>minPts = 4（含自身）。A 的 ε 圓裡有 5 點；B 的圓裡只有 2 點，但 B 落在 A 的圓裡；C 的圓裡只有它自己。三點分別是什麼？</p>
@@ -2293,6 +2322,8 @@ $$d_{\rm mr}(a,b)=\max\{d_{\rm core}(a),\,d_{\rm core}(b),\,d(a,b)\}.$$
 </div>
 <h3>密度不同的兩團資料</h3>
 <p>Lab 接著產生兩團資料，一團標準差 2.0、另一團 0.5，密度差很多。先用四組 <code>eps</code>／<code>min_samples</code> 跑 DBSCAN，再用四個 <code>min_cluster_size</code> 跑 HDBSCAN，各畫成四張並排的圖。讀圖時同時看哪些點被留在群裡、哪些被標成雜訊（黑色），不要只比群數。</p>
+<p>用 scikit-learn 重跑這份資料：DBSCAN 的四組參數依序得到兩群（雜訊 20 點）、兩群（雜訊 107 點）、一群（雜訊 0 點）、一群（雜訊 4 點），雜訊全在稀疏那團。HDBSCAN 的 <code>min_cluster_size</code> 取 5、10、30、50，四次都是兩群，雜訊依序是 28、48、78、96 點，也全在稀疏那團。Lab 的程式用的是另一個套件 <code>hdbscan</code>，它算 <code>min_samples</code> 時不含點自己，scikit-learn 含，所以照 Lab 跑出來的雜訊點數會略有不同，趨勢相同。</p>
+<p>為什麼 <code>min_cluster_size</code> 愈大、雜訊愈多？<code>min_samples</code> 沒指定時等於 <code>min_cluster_size</code>（兩個套件都是這樣），所以加大它，也同時加大估密度用的近鄰數 $k$。稀疏那團的第 $k$ 近鄰距離長得比密集那團快，外圍的點就先脫落成雜訊。固定 <code>min_samples=5</code>、只改 <code>min_cluster_size</code>，這份資料的雜訊一直是 28 點。講義的四張圖用 5、10、30、100（Lab 第四組是 50），也是同一個現象；scikit-learn 在 100 時雜訊是 137 點。圖上密集的那團幾乎不變，稀疏的那團隨參數變大而縮小；兩團顏色互換只是群編號不同。</p>
 <div class="deck-extra">
   <div class="dx-label">產生兩團密度不同的資料</div>
   <div class="pseudo-code" style="font-size:.78rem;">
@@ -2382,7 +2413,7 @@ $$c^{(t+1)}=\frac{\sum_i g\!\left(\|x_i-c^{(t)}\|^2/h^2\right)x_i}{\sum_i g\!\le
   <div class="side-panel">
     <div class="info-card">
       <div class="ic-title">K = 2 的結果</div>
-      <div class="ic-row"><span class="ic-label">目前的尺度</span><span class="ic-value" id="w07practMode">原始次數</span></div><div class="ic-row"><span class="ic-label">第 1 群</span><span class="ic-value" id="w07practG1">—</span></div><div class="ic-row"><span class="ic-label">第 2 群</span><span class="ic-value" id="w07practG2">—</span></div><div class="ic-row"><span class="ic-label">分群其實由誰決定</span><span class="ic-value" id="w07practDrv">—</span></div><div class="ic-row"><span class="ic-label">群內平方和</span><span class="ic-value" id="w07practWss">—</span></div>
+      <div class="ic-row"><span class="ic-label">目前的尺度</span><span class="ic-value" id="w07practMode">原始次數</span></div><div class="ic-row"><span class="ic-label">第 1 群</span><span class="ic-value" id="w07practG1">—</span></div><div class="ic-row"><span class="ic-label">第 2 群</span><span class="ic-value" id="w07practG2">—</span></div><div class="ic-row"><span class="ic-label">分群由誰決定</span><span class="ic-value" id="w07practDrv">—</span></div><div class="ic-row"><span class="ic-label">群內平方和</span><span class="ic-value" id="w07practWss">—</span></div>
     </div>
     <div class="info-card">
       <div class="ic-title">三種尺度在做什麼 <span class="ic-badge">圖 12.16</span></div>
@@ -2399,8 +2430,12 @@ $$c^{(t+1)}=\frac{\sum_i g\!\left(\|x_i-c^{(t)}\|^2/h^2\right)x_i}{\sum_i g\!\le
   </div>
 </div>
 
+  <p>三種尺度哪一個對？要看分群想回答什麼問題，ISLP 的說法是要不要先標準化取決於應用。想依花費區分高、低消費的顧客，金額就是對的尺度；
+  希望兩種商品都影響分群，就先標準化。把一個變數乘上 $a$，等於在平方距離裡給它權重 $a^2$，所以選尺度就是在選各變數的權重。
+  不知道哪個變數比較重要時，標準化是常見的預設；但變異數相同不代表一樣重要，原本變異很小的雜訊變數也會跟著被放大。</p>
+
   <h3 id="w07-cluster-validate">找到的群是真的嗎？</h3>
-  <p>K-means 與階層式分群一定會把資料分成群，即使資料只是雜訊。我們真正想知道的是：
+  <p>K-means 與階層式分群一定會把資料分成群，即使資料只是雜訊。我們想知道的是：
   這些群代表資料裡真實的子群，還是只是把雜訊切開？這很難回答。文獻有幾種替一個群算 $p$ 值的方法，
   檢查證據是否強過偶然，但還沒有公認最好的做法（細節見 ESL）。能做的是幾件比較樸素的事：</p>
 <div style="overflow-x:auto;"><table class="cmp-table" style="width:100%;font-size:.85rem;">
@@ -2410,7 +2445,7 @@ $$c^{(t+1)}=\frac{\sum_i g\!\left(\|x_i-c^{(t)}\|^2/h^2\right)x_i}{\sum_i g\!\le
 
   <h3 id="w07-outliers">離群值與穩定性</h3>
   <p>K-means 與階層式分群都會把每一筆觀測分進某一群，這不一定恰當。若有一小部分觀測彼此不像、
-  也不像其他人，強迫它們入群會把找到的群扭曲。DBSCAN 可以把這種點標成雜訊；混合模型則可以另外設計一個雜訊成分來容納它們。</p>
+  也不像其他人，強迫它們入群會把找到的群扭曲。DBSCAN 可以把這種點標成雜訊；混合模型（見 K-means 一節的<a href="#w07-detail-mixtures">高斯混合模型收合</a>）則可以另外設計一個雜訊成分來容納它們，一般的高斯混合模型仍會把每一點分給某些成分。</p>
   <p>分群對資料的擾動通常也不穩健。分完 $n$ 筆之後，隨機拿掉一部分觀測再分一次，
   我們希望兩次的群很像，但常常不是如此。</p>
 
@@ -2431,7 +2466,7 @@ $$c^{(t+1)}=\frac{\sum_i g\!\left(\|x_i-c^{(t)}\|^2/h^2\right)x_i}{\sum_i g\!\le
 
   <h3 id="w07-unsup-conclusion">本章結語</h3>
   <p>非監督式學習幫我們理解一組未標記資料的變異與分群結構，也可以當作監督式學習的前處理。
-  它本質上比監督式學習難：沒有像反應變數那樣的標準答案，也沒有像測試集正確率那樣的單一目標。
+  它比監督式學習難：沒有像反應變數那樣的標準答案，也沒有像測試集正確率那樣的單一目標。
   這是很活躍的研究領域，ESL 第 14 章有更多方法。講義列出的延伸方向包括流形學習、自監督學習、深度學習、
   圖模型與貝氏資料分析。</p>
 <div class="qa-box">
@@ -2457,7 +2492,7 @@ $$s_i=\frac{b_i-a_i}{\max(a_i,b_i)}\in[-1,1].$$
 <p>這三個內部指標都偏好緊密、凸形的群，用來評 DBSCAN 這類密度群時會吃虧；有雜訊點時，還要說明雜訊是否算成一群。內部指標量的是在所選距離下群有多緊密，不是群存在的 $p$ 值。距離的種類可以參考 scikit-learn 的 pairwise metrics 說明。</p>
 <p class="source-links">本主題的講義來源與延伸閱讀：<a href="https://scikit-learn.org/stable/modules/metrics.html#metrics" target="_blank" rel="noopener">scikit-learn：Pairwise metrics, affinities and kernels</a>。</p></div></details><details class="qa-item reading-detail" id="w07-detail-cluster-pvalue"><summary>替分群算 p 值：一個 Monte Carlo 例子</summary>
 <div class="detail-body">
-<p>講義連到的問答討論二元資料的分群是否顯著。被採納的回答用 Monte Carlo 檢定：先對原資料分群，記下群內誤差；再用 swap randomization 產生許多「每列、每欄的 1 的個數都和原資料相同」的隨機資料，同樣分群並記下群內誤差。若原資料的群內誤差比幾乎所有隨機資料都小，就有證據說群結構不是偶然。另一個回答建議用 bootstrap 重抽樣看每一群多常重新出現（例如 R 的 <code>fpc::clusterboot</code>）。這些方法都要先選定虛無模型，選法不同，結論也可能不同，這正是講義說「沒有共識」的原因。</p>
+<p>講義連到的問答討論二元資料的分群是否顯著。被採納的回答用 Monte Carlo 檢定：先對原資料分群，記下群內誤差；再用 swap randomization 產生許多「每列、每欄的 1 的個數都和原資料相同」的隨機資料，同樣分群並記下群內誤差。若原資料的群內誤差比幾乎所有隨機資料都小，就有證據說群結構不是偶然。另一個回答建議用 bootstrap 重抽樣看每一群多常重新出現（例如 R 的 <code>fpc::clusterboot</code>）。兩種做法回答的問題不同。Monte Carlo 檢定要先選定虛無模型（這裡是保留每列、每欄 1 的個數的隨機資料），檢驗的是整份分群是否比隨機資料緊密；虛無模型選得不同，結論也可能不同。clusterboot 重抽觀測，比較每一群在重抽後的成員重疊度，量的是穩定度，不直接給出 p 值。這正是講義說「沒有共識」的原因。</p>
 <p class="source-links">本主題的講義來源與延伸閱讀：<a href="https://stats.stackexchange.com/questions/723/how-can-i-test-whether-my-clustering-of-binary-data-is-significant" target="_blank" rel="noopener">Cross Validated：二元資料的分群顯著性</a>。</p></div></details><details class="qa-item reading-detail" id="w07-detail-mixed-clustering"><summary>混合型資料：類別編碼、k-prototypes 與 FAMD</summary>
 <div class="detail-body">
 <h3>類別編碼會改變「相似」的意思</h3>
@@ -4491,11 +4526,11 @@ w07dbReset();
 <!-- PAGEJS:END -->
 <!-- DATA:BEGIN -->
 <script>
-const FLASHCARDS = [{"front":"非監督式學習（Unsupervised Learning）","back":"只有特徵 X1…Xp、沒有反應變數 Y 的分析，用來找低維表示或群組。沒有真實群標籤時，不能直接用分類錯誤率判斷分群；若先定義補值誤差等目標，仍可用留出資料評估。"},{"front":"主成分分析（Principal Components Analysis, PCA）","back":"把 p 個相關的變數換成少數幾個不相關的線性組合，每一個都盡量抓住最多變異。用途有三：視覺化、當成迴歸的特徵（主成分迴歸）、以及填補缺失值。"},{"front":"負荷量（Loading）","back":"主成分線性組合裡的係數 φjm。同一個主成分的負荷量平方和被約束為 1，否則把係數放大就能讓變異數任意大。負荷量告訴你這個主成分「由哪些變數組成」。"},{"front":"主成分得分（Score）","back":"第 i 筆資料在某個主成分方向上的投影值 zim = Σj φjm xij。得分是「每一筆資料的新座標」，負荷量是「新座標軸的方向」。"},{"front":"第一主成分（First Principal Component）","back":"所有標準化線性組合中樣本變異數最大的那一個方向。等價說法：它是 p 維空間中離所有資料點平均平方距離最近的那條直線。"},{"front":"雙標圖（Biplot）","back":"同時畫主成分得分（點）與負荷量（箭頭）。本頁箭頭的座標表示各變數在 PC1、PC2 中的係數，點的位置表示觀測值的得分。原始負荷量箭頭的夾角不能直接換成相關係數；不相關也不等於獨立。"},{"front":"解釋變異比例（Proportion of Variance Explained, PVE）","back":"第 m 個主成分的變異數除以資料總變異數。所有 min(n−1, p) 個 PVE 加起來是 1。前 M 個的累積 PVE_M = Σ_{m≤M} PVE_m；這個累積量才等於 M 維近似的 R²，也就是 1 − RSS_M/TSS。"},{"front":"陡坡圖（Scree Plot）","back":"把各主成分的 PVE 依序畫出來的折線圖。搭配累積 PVE 一起看，用來判斷該留幾個主成分。USArrests 的前兩個主成分合起來解釋約 87% 的變異。"},{"front":"肘點（Elbow）","back":"陡坡圖上 PVE 突然由陡變平的轉折點。肘點之後的主成分解釋的變異很少，通常就不看了。這個肘點由目測判斷，用來輔助探索資料。"},{"front":"奇異值分解（Singular Value Decomposition, SVD）","back":"置中後的資料矩陣 X = U D Vᵀ：V 的每一欄是負荷向量，UD 是得分矩陣。NumPy 第三個回傳值是 Vᵀ，lab 把它命名為 V，因此程式裡的 V 各列才是負荷向量。"},{"front":"標準化（Standardization）","back":"把非恆定變數減去平均、除以標準差，使變異數為 1。不同單位的 PCA 常需先縮放；若相同單位下的變異差本身就是要保留的訊號，可以保留原尺度。"},{"front":"符號不唯一（Sign Indeterminacy）","back":"PCA 的負荷量與得分同時反號不改變重建與變異。相異特徵值的方向只差符號；重複特徵值的子空間內還可以旋轉基底。比較多次結果時要分清符號對齊與子空間對齊。"},{"front":"矩陣補全（Matrix Completion）","back":"利用變數之間的相關性、用主成分把缺失格子填回來。演算法 12.1 的做法是：先用欄平均填補，反覆「算前 M 個主成分 → 用低秩近似覆蓋缺失格 → 檢查目標函數」直到收斂。"},{"front":"隨機遺漏（Missing at Random, MAR）","back":"資料是否遺漏可以和已觀測到的變數有關；但在這些已觀測變數給定後，遺漏機率不再依賴未觀測到的值。若遺漏機率與已觀測和未觀測的值都無關，才叫完全隨機遺漏（MCAR）。例如，問卷漏答機率只與已記錄的年齡有關，在固定年齡後與未填的收入無關，就符合 MAR。"},{"front":"推薦系統（Recommender System）","back":"矩陣補全最有名的應用。使用者 × 電影的評分矩陣絕大部分是空的，把它補起來就等於預測「這個人會不會喜歡那部沒看過的片」。Netflix 競賽用的就是這類主成分模型。"},{"front":"分群（Clustering）","back":"把觀測值分成若干子群，讓群內相似、群間相異。與 PCA 的分工：PCA 找的是連續的低維表示，分群給的是離散的群標籤；兩者都在化簡資料，但化簡的方式不同。"},{"front":"K-means 分群（K-Means Clustering）","back":"先指定群數 K，再把 n 筆資料分到 K 個不重疊的群，使群內平方距離總和（式 12.17）最小。實際解法是演算法 12.2：反覆「算群心 → 把每點指派給最近的群心」直到指派不再改變。"},{"front":"群內變異（Within-Cluster Variation）","back":"衡量同一群內部差異的量 W(Ck)。最常用的定義是群內所有兩點平方歐氏距離之和除以群的大小；由式 12.18，它等於 2 倍的「各點到群心的平方距離和」。"},{"front":"形心（Centroid）","back":"一個群裡所有觀測值在每個特徵上的平均，長度為 p 的向量。K-means 的名字就來自這一步：每次迭代都把群心設成群內平均，因為平均是讓平方偏差最小的那個常數。"},{"front":"局部極小（Local Optimum）","back":"演算法收斂到的解只保證每一步都讓目標函數下降，不保證是全域最小。K-means 的結果取決於第 1 步的隨機初始指派，換一組初值可能得到不同的分群（ISLP 圖 12.9 有三個不同的局部極小）。"},{"front":"多重初始化（Multiple Random Starts, n_init）","back":"以多組初始值執行 K-means，再比較群內平方和。不同初始值可能收斂到不同的局部解。"},{"front":"階層式分群（Hierarchical Clustering）","back":"不必先決定 K 的分群法。凝聚式（bottom-up）做法是每筆資料各自成群，反覆合併最相似的兩群，直到全部併成一群，過程畫成樹狀圖。切在不同高度就得到不同的群數。"},{"front":"樹狀圖（Dendrogram）","back":"階層式分群的樹狀表示。兩筆資料的相異程度看它們所在分支「第一次合併的高度」，不能看它們在水平方向上有多近：n 個葉子有 2^(n−1) 種等價的左右排法。"},{"front":"連結方式（Linkage）","back":"階層式分群裡「兩群之間的相異度」怎麼算。講義列五種：complete（取最大）、single（取最小）、average（取平均）、centroid（比兩群心的距離），以及 Ward（合併後群內平方和增加最少）。換一種 linkage，樹的形狀可能整個改變。"},{"front":"單一連結（Single Linkage）","back":"用兩群之間最小的那個距離當群間相異度。容易產生鏈狀（trailing）結果：一個很大的群不斷把單一觀測值一顆一顆黏上去。所以實務上偏好 complete 或 average。"},{"front":"相關係數距離（Correlation-Based Distance）","back":"用兩筆觀測值在 p 個特徵上的相關係數衡量相似度（常取 1 − rij）。它比較輪廓的形狀，容許整體高低不同：兩個購物量差很多但偏好一致的顧客，歐氏距離大、相關係數距離小。"},{"front":"流形學習（Manifold Learning）","back":"假設高維資料落在一個低維的彎曲流形上，用非線性方法把它攤平。PCA 只能做線性投影，遇到彎曲結構會失真；t-SNE、UMAP 都屬於這一類。"},{"front":"t-SNE（t-Distributed Stochastic Neighbor Embedding）","back":"把高維的鄰近關係轉成機率分佈，再在低維找一組座標讓兩個分佈的 KL 散度最小。低維用重尾的 t 分佈以避免擁擠問題。適合觀察局部群集。解讀應限於鄰近關係；座標軸、群間距離與群的大小都缺乏穩定的實質意義。"},{"front":"困惑度（Perplexity）","back":"t-SNE 最關鍵的參數，可以理解為「每個點考慮幾個鄰居」的平滑版本。太小只看到破碎的小團，太大會把結構抹平。換一個 perplexity 圖可能長得完全不同，所以要多試幾個值再下結論。"},{"front":"內在維度（Intrinsic Dimension）","back":"描述資料實際變化所需的獨立參數個數。一張數字影像有幾百個像素（環境維度），若只靠平移與旋轉產生變化，內在維度至多是 3。"},{"front":"線性子空間（Linear Subspace）","back":"含原點、對加法與純量乘法封閉的集合，例如過原點的直線或平面。PCA 把置中資料投影到前 M 個負荷向量張成的線性子空間，所以是線性方法。"},{"front":"瑞利商（Rayleigh Quotient）","back":"共變異數矩陣 S 與非零向量 v 的比值 vᵀSv／(vᵀv)。它對 v 的長度不變，最大值是 S 的最大特徵值，在第一主成分方向達到。"},{"front":"隨機化 SVD（Randomized SVD）","back":"先用隨機矩陣把大資料投影到較小的空間，找出主要方向的近似基底，再對小矩陣做精確 SVD。只需要前幾個主成分時可以大幅省時，結果是近似值。"},{"front":"擁擠問題（Crowding Problem）","back":"高維空間能讓很多點同時與某點保持中等距離，降到二維後放不下，這些點會被擠在一起。t-SNE 在低維改用重尾的 Student-t 核來緩解。"},{"front":"Early Exaggeration（早期誇大）","back":"t-SNE 在最佳化初期把 pᵢⱼ 乘上 α > 1，只放大吸引項，讓同群的點先聚攏、群與群之間空出來；之後把 α 調回 1。"},{"front":"Ward 連結（Ward Linkage）","back":"每一步合併「讓群內平方和增加最少」的兩群。講義引用的比較裡它的群大小最均勻；因為依賴平方和分解，只能搭配歐氏距離。"},{"front":"DBSCAN","back":"以半徑 ε 與最少點數 minPts 定義密度的分群法。不必先給群數，能找非球狀的群，而且允許稀疏的點不屬於任何群，標為雜訊。"},{"front":"核心點（Core Point）","back":"在 DBSCAN 中，ε 鄰域內（含自己）至少有 minPts 個點的觀測值。只有核心點能把群繼續往外擴張。"},{"front":"邊界點與雜訊點（Border / Noise Point）","back":"邊界點本身不是核心點，但落在某個核心點的 ε 鄰域內，所以會加入群卻不再擴張；同時鄰近兩群時，歸屬取決於走訪順序。兩者都不是的點是雜訊點。"},{"front":"HDBSCAN","back":"把 DBSCAN 改成密度階層的分群法：不必指定 ε，改用 min_cluster_size（最小群大小）挑出穩定的群，能處理密度不同的群；min_samples 仍然存在。"}];
+const FLASHCARDS = [{"front":"非監督式學習（Unsupervised Learning）","back":"只有特徵 X1…Xp、沒有反應變數 Y 的分析，用來找低維表示或群組。沒有真實群標籤時，不能直接用分類錯誤率判斷分群；若先定義補值誤差等目標，仍可用留出資料評估。"},{"front":"主成分分析（Principal Components Analysis, PCA）","back":"把 p 個相關的變數換成少數幾個不相關的線性組合，每一個都盡量抓住最多變異。用途有三：視覺化、當成迴歸的特徵（主成分迴歸）、以及填補缺失值。"},{"front":"負荷量（Loading）","back":"主成分線性組合裡的係數 φjm。同一個主成分的負荷量平方和被約束為 1，否則把係數放大就能讓變異數任意大。負荷量告訴你這個主成分「由哪些變數組成」。"},{"front":"主成分得分（Score）","back":"第 i 筆資料在某個主成分方向上的投影值 zim = Σj φjm xij。得分是「每一筆資料的新座標」，負荷量是「新座標軸的方向」。"},{"front":"第一主成分（First Principal Component）","back":"所有標準化線性組合中樣本變異數最大的那一個方向。等價說法：它是 p 維空間中離所有資料點平均平方距離最近的那條直線。"},{"front":"雙標圖（Biplot）","back":"同時畫主成分得分（點）與負荷量（箭頭）。本頁箭頭的座標表示各變數在 PC1、PC2 中的係數，點的位置表示觀測值的得分。原始負荷量箭頭的夾角不能直接換成相關係數；不相關也不等於獨立。"},{"front":"解釋變異比例（Proportion of Variance Explained, PVE）","back":"第 m 個主成分的變異數除以資料總變異數。所有 min(n−1, p) 個 PVE 加起來是 1。前 M 個的累積 PVE_M = Σ_{m≤M} PVE_m；這個累積量才等於 M 維近似的 R²，也就是 1 − RSS_M/TSS。"},{"front":"陡坡圖（Scree Plot）","back":"把各主成分的 PVE 依序畫出來的折線圖。搭配累積 PVE 一起看，用來判斷該留幾個主成分。USArrests 的前兩個主成分合起來解釋約 87% 的變異。"},{"front":"肘點（Elbow）","back":"陡坡圖上 PVE 突然由陡變平的轉折點。肘點之後的主成分解釋的變異很少，通常就不看了。這個肘點由目測判斷，用來輔助探索資料。"},{"front":"奇異值分解（Singular Value Decomposition, SVD）","back":"置中後的資料矩陣 X = U D Vᵀ：V 的每一欄是負荷向量，UD 是得分矩陣。NumPy 第三個回傳值是 Vᵀ，lab 把它命名為 V，因此程式裡的 V 各列才是負荷向量。"},{"front":"標準化（Standardization）","back":"把非恆定變數減去平均、除以標準差，使變異數為 1。不同單位的 PCA 常需先縮放；若相同單位下的變異差本身就是要保留的訊號，可以保留原尺度。"},{"front":"符號不唯一（Sign Indeterminacy）","back":"PCA 的負荷量與得分同時反號不改變重建與變異。相異特徵值的方向只差符號；重複特徵值的子空間內還可以旋轉基底。比較多次結果時要分清符號對齊與子空間對齊。"},{"front":"矩陣補全（Matrix Completion）","back":"利用變數之間的相關性、用主成分把缺失格子填回來。演算法 12.1 的做法是：先用欄平均填補，反覆「算前 M 個主成分 → 用低秩近似覆蓋缺失格 → 檢查目標函數」直到收斂。"},{"front":"隨機遺漏（Missing at Random, MAR）","back":"資料是否遺漏可以和已觀測到的變數有關；但在這些已觀測變數給定後，遺漏機率不再依賴未觀測到的值。若遺漏機率與已觀測和未觀測的值都無關，才叫完全隨機遺漏（MCAR）。例如，問卷漏答機率只與已記錄的年齡有關，在固定年齡後與未填的收入無關，就符合 MAR。"},{"front":"推薦系統（Recommender System）","back":"矩陣補全最有名的應用。使用者 × 電影的評分矩陣絕大部分是空的，把它補起來就等於預測「這個人會不會喜歡那部沒看過的片」。Netflix 競賽用的就是這類主成分模型。"},{"front":"分群（Clustering）","back":"把觀測值分成若干子群，讓群內相似、群間相異。與 PCA 的分工：PCA 找的是連續的低維表示，分群給的是離散的群標籤；兩者都在化簡資料，但化簡的方式不同。"},{"front":"K-means 分群（K-Means Clustering）","back":"先指定群數 K，再把 n 筆資料分到 K 個不重疊的群，使群內平方距離總和（式 12.17）最小。實際解法是演算法 12.2：反覆「算群心 → 把每點指派給最近的群心」直到指派不再改變。"},{"front":"群內變異（Within-Cluster Variation）","back":"衡量同一群內部差異的量 W(Ck)。最常用的定義是群內所有兩點平方歐氏距離之和除以群的大小；由式 12.18，它等於 2 倍的「各點到群心的平方距離和」。"},{"front":"形心（Centroid）","back":"一個群裡所有觀測值在每個特徵上的平均，長度為 p 的向量。K-means 的名字就來自這一步：每次迭代都把群心設成群內平均，因為平均是讓平方偏差最小的那個常數。"},{"front":"局部極小（Local Optimum）","back":"演算法收斂到的解只保證每一步都讓目標函數下降，不保證是全域最小。K-means 的結果取決於第 1 步的隨機初始指派，換一組初值可能得到不同的分群（ISLP 圖 12.9 有三個不同的局部極小）。"},{"front":"多重初始化（Multiple Random Starts, n_init）","back":"以多組初始值執行 K-means，再比較群內平方和。不同初始值可能收斂到不同的局部解。"},{"front":"階層式分群（Hierarchical Clustering）","back":"不必先決定 K 的分群法。凝聚式（bottom-up）做法是每筆資料各自成群，反覆合併最相似的兩群，直到全部併成一群，過程畫成樹狀圖。切在不同高度就得到不同的群數。"},{"front":"樹狀圖（Dendrogram）","back":"階層式分群的樹狀表示。兩筆資料的相異程度看它們所在分支「第一次合併的高度」，不能看它們在水平方向上有多近：n 個葉子有 2^(n−1) 種等價的左右排法。"},{"front":"連結方式（Linkage）","back":"階層式分群裡「兩群之間的相異度」怎麼算。講義列五種：complete（取最大）、single（取最小）、average（取平均）、centroid（比兩群心的距離），以及 Ward（合併後群內平方和增加最少）。換一種 linkage，樹的形狀可能整個改變。"},{"front":"單一連結（Single Linkage）","back":"用兩群之間最小的那個距離當群間相異度。容易產生鏈狀（trailing）結果：一個很大的群不斷把單一觀測值一顆一顆黏上去。所以實務上偏好 complete 或 average。"},{"front":"相關係數距離（Correlation-Based Distance）","back":"用兩筆觀測值在 p 個特徵上的相關係數衡量相似度（常取 1 − rij）。它比較輪廓的形狀，容許整體高低不同：兩個購物量差很多但偏好一致的顧客，歐氏距離大、相關係數距離小。"},{"front":"流形學習（Manifold Learning）","back":"假設高維資料落在一個低維的彎曲流形上，用非線性方法把它攤平。PCA 只能做線性投影，遇到彎曲結構會失真；t-SNE、UMAP 都屬於這一類。"},{"front":"t-SNE（t-Distributed Stochastic Neighbor Embedding）","back":"把高維的鄰近關係轉成機率分佈，再在低維找一組座標讓兩個分佈的 KL 散度最小。低維用重尾的 t 分佈以避免擁擠問題。適合觀察局部群集。解讀應限於鄰近關係；座標軸、群間距離與群的大小都缺乏穩定的實質意義。"},{"front":"困惑度（Perplexity）","back":"t-SNE 最關鍵的參數，可以理解為「每個點考慮幾個鄰居」的平滑版本。太小只看到破碎的小團，太大會把結構抹平。換一個 perplexity 圖可能長得完全不同，所以要多試幾個值再下結論。"},{"front":"內在維度（Intrinsic Dimension）","back":"描述資料實際變化所需的獨立參數個數。一張數字影像有幾百個像素（環境維度），若只靠平移與旋轉產生變化，內在維度至多是 3。"},{"front":"線性子空間（Linear Subspace）","back":"含原點、對加法與純量乘法封閉的集合，例如過原點的直線或平面。PCA 把置中資料投影到前 M 個負荷向量張成的線性子空間，所以是線性方法。"},{"front":"瑞利商（Rayleigh Quotient）","back":"共變異數矩陣 S 與非零向量 v 的比值 vᵀSv／(vᵀv)。它對 v 的長度不變，最大值是 S 的最大特徵值，在第一主成分方向達到。"},{"front":"隨機化 SVD（Randomized SVD）","back":"先用隨機矩陣把大資料投影到較小的空間，找出主要方向的近似基底，再對小矩陣做精確 SVD。只需要前幾個主成分時可以大幅省時，結果是近似值。"},{"front":"擁擠問題（Crowding Problem）","back":"高維空間能讓很多點同時與某點保持中等距離，降到二維後放不下，這些點會被擠在一起。t-SNE 在低維改用重尾的 Student-t 核來緩解。"},{"front":"Early Exaggeration（早期誇大）","back":"t-SNE 在最佳化初期把 pᵢⱼ 乘上 α > 1，只放大吸引項，讓同群的點先聚攏、群與群之間空出來；之後把 α 調回 1。"},{"front":"Ward 連結（Ward Linkage）","back":"每一步合併「讓群內平方和增加最少」的兩群。講義引用的比較裡它的群大小最均勻；因為依賴平方和分解，只能搭配歐氏距離。"},{"front":"DBSCAN","back":"以半徑 ε 與最少點數 minPts 定義密度的分群法。不必先給群數，能找非球狀的群，而且允許稀疏的點不屬於任何群，標為雜訊。"},{"front":"核心點（Core Point）","back":"在 DBSCAN 中，ε 鄰域內（含自己）至少有 minPts 個點的觀測值。只有核心點能把群繼續往外擴張。"},{"front":"邊界點與雜訊點（Border / Noise Point）","back":"邊界點本身不是核心點，但落在某個核心點的 ε 鄰域內，所以會加入群卻不再擴張；同時鄰近兩群時，歸屬取決於走訪順序。兩者都不是的點是雜訊點。"},{"front":"HDBSCAN","back":"把 DBSCAN 改成密度階層的分群法：不必指定 ε，改用 min_cluster_size（最小群大小）挑出穩定的群，能處理密度不同的群；min_samples 仍然存在。"},{"front":"半監督學習（Semi-Supervised Learning）","back":"只有少數資料有標籤時，同時利用大量未標記資料。分群版的做法是先分群，再把已知標籤傳給同一群的其他點；它假設同一群大致屬於同一類，群裡標籤衝突時要改用多數決、軟標籤或再細分。"},{"front":"K-means++","back":"（延伸，講義之外）K-means 的初始化方法：第一個群心均勻抽一個資料點，之後依到最近群心距離的平方 D(x)² 成比例抽下一個，讓初始群心分散。原版的初始目標值期望不超過最佳值的 8(ln K + 2) 倍；scikit-learn 的 KMeans 預設用它的貪婪版，每步多抽幾個候選再挑最好的。"},{"front":"Mini-Batch K-means","back":"（延伸，講義之外）每次隨機抽一小批資料，指派給最近的群心後，以學習率 1/Nₖ 把群心往這些點移動，等於對平方距離的一半做隨機梯度下降。速度快，但每一步不保證整份資料的目標下降，結果通常比完整的 K-means 稍差。"},{"front":"完全連結（Complete Linkage）","back":"以兩群之間所有配對距離的最大值當群間相異度。在高度 h 切樹時，每一群的直徑都不超過 h，所以群較緊密、樹較平衡；對照 single linkage 容易產生鏈狀的大群。"},{"front":"反轉（Inversion）","back":"階層式分群中，後一次合併的高度比前一次還低。centroid linkage 會發生，例如 A = (−1, 0)、B = (1, 0) 先在高度 2 合併，形心 (0, 0) 到 C = (0, 1.8) 只有 1.8。single、complete、average 與 Ward 不會反轉。"}];
 HC.initFlashcards();
 </script>
 <script>
-const BANKQUIZ = [{"topic":"主成分的解","q":"資料已逐欄置中，S = XᵀX／n。第一主成分的負荷向量 φ₁（長度 1）是什麼？","options":["S 最大特徵值對應的特徵向量","S 最小特徵值對應的特徵向量","S 對角線上數值最大的那一欄","各變數的平均向量"],"answer":0,"why":["答對了。限制 φᵀφ = 1 後取駐點得到 Sφ = λφ，左乘 φᵀ 得投影變異 φᵀSφ = λ，所以要取最大的特徵值。","不對。最小特徵值方向的投影變異最小，正好相反。","不對。S 的對角線是各變數自己的變異數；第一主成分是所有單位長度線性組合中變異最大的方向，通常同時用到很多變數。","不對。資料置中後平均向量是 0，它不是一個方向。"]},{"topic":"SVD 與得分","q":"USArrests 標準化後的資料矩陣寫成 X = UDVᵀ（精簡 SVD）。50 個州在各主成分上的得分排在哪個矩陣？","options":["V","UD","D²／n","XᵀX"],"answer":1,"why":["不對。V 的每一欄是負荷向量，長度是 p，描述的是變數的組合方式。","答對了。把每筆資料投影到 V 的各欄：XV = UDVᵀV = UD，每一列是一個州的得分。","不對。D²／n 的對角元素是各主成分得分的變異數，不是得分本身。","不對。XᵀX 是 p × p 的矩陣（除以 n 就是共變異數矩陣），跟觀測筆數無關。"]},{"topic":"PVE 與重建誤差","q":"某置中資料的前兩個主成分累積 PVE 是 0.87。只用前兩個主成分重建資料矩陣，代表什麼？","options":["每一筆資料的重建誤差都是 13%","殘差平方和占總平方和的 13%","每個原始變數各保留了 87% 的變異","用這兩個主成分做分類的正確率是 87%"],"answer":1,"why":["不對。0.13 是整批資料加總的比例，個別資料的誤差有大有小。","答對了。總平方和＝前 M 個主成分的平方和＋重建誤差平方和，所以 RSS／TSS = 1 − 0.87。","不對。PVE 是對全部變數加總；有些變數可能幾乎完全被保留，有些幾乎沒有。","不對。PVE 沒有用到任何標籤，跟分類正確率無關。"]},{"topic":"SNE 的不對稱成本","q":"講義的例子：p = 0.8、q = 0.2 時那一項是 1.11；p = 0.2、q = 0.8 時那一項是 −0.277。哪一個解讀正確？","options":["把遠點拉近可以讓總成本變成負的","把真正的近鄰放遠，代價遠比把不相近的點放近大；單項可以是負的，但整個 KL 不會小於 0","兩種錯誤的代價其實一樣","KL 對 P 與 Q 是對稱的，所以順序無所謂"],"answer":1,"why":["不對。q 要加總為 1，把某個遠點的 q 拉高，會壓低真正近鄰的 q，其他項的成本跟著變大；整個 KL(P‖Q) 永遠 ≥ 0。","答對了。這就是 SNE 偏重局部結構的原因：鄰居被拉遠的懲罰重，非鄰居被放近的懲罰輕。","不對。1.11 與 −0.277 的差距正說明兩種錯誤的代價不同。","不對。KL(P‖Q) 與 KL(Q‖P) 一般不相等（這一題的兩個分佈剛好對稱，兩個方向會相等）。SNE 偏重局部結構，是因為單項 p log(p／q) 對「p 大、q 小」的懲罰遠大於「p 小、q 大」。"]},{"topic":"early exaggeration","q":"t-SNE 的更新式中，把 α 從 1 調到 12（位置暫時不動），直接改變的是什麼？","options":["步長 h","吸引項與斥力項一起放大 12 倍","只有吸引項（pᵢⱼ 那一項）放大","正規化常數 Z 的定義"],"answer":2,"why":["不對。h 是另一個參數；放大 h 會讓兩種力等比例變大，α 不會。","不對。α 只乘在 pᵢⱼ 上，斥力項的 qᵢⱼ 不受影響。","答對了。位置不變時 Q 與 Z 都不變，只有吸引係數乘上 α，所以同群的點會先被拉在一起。","不對。Z 只由目前的低維座標決定，與 α 無關。"]},{"topic":"perplexity","q":"若某點的條件鄰居機率剛好平均分在 8 個點上、其餘為 0，它的 perplexity 2<sup>H(Pᵢ)</sup> 是多少？","options":["3","8","16","64"],"answer":1,"why":["不對。3 是熵 H = log₂8，不是 perplexity。","答對了。熵是 log₂8 = 3，2³ = 8。perplexity 是「有效鄰居數」；權重不平均時它不是硬性的第 k 近鄰截斷。","不對。16 對應的是熵 4，也就是平均分在 16 個點上。","不對。64 對應的是熵 6。"]},{"topic":"linkage 的選擇","q":"想用相關係數距離做階層式分群，又希望群的大小不要太懸殊，講義建議哪一種 linkage？","options":["Ward","Single","Average","Centroid"],"answer":2,"why":["不對。Ward 每次合併使群內平方和增加最少，講義引用的比較裡它的群大小最均勻；但它依賴平方和分解，只能搭配歐氏距離。","不對。講義引用的比較裡，single linkage 最容易長成一大群加上許多小群（rich get richer），被評為最差的策略；它在非球狀資料上仍有用途，但不符合「群大小不要太懸殊」。","答對了。不是歐氏距離時，average linkage 是講義建議的替代。","不對。Centroid 用的是群平均向量之間的距離，可能出現反轉，也不適合相關係數距離。"]},{"topic":"為什麼需要 HDBSCAN","q":"同一份資料裡有一個很密的小群和一個很稀疏的大群。用 DBSCAN 調了好幾組 ε 都不理想。講義怎麼解釋，又建議怎麼做？","options":["DBSCAN 每次執行結果都不同，多跑幾次取最好的就好","單一的 ε 等於只用一個密度門檻：ε 小，稀疏群變雜訊；ε 大，密群可能透過橋接點連成一片。HDBSCAN 把 DBSCAN 改成密度階層，改用 min_cluster_size 挑出穩定的群","應該先指定群數 K，再把 K 交給 DBSCAN","雜訊點太多時 DBSCAN 不會收斂，所以要先刪掉雜訊"],"answer":1,"why":["不對。核心點與群的連通關係是確定的，只有同時鄰近兩群的邊界點會因走訪順序而換群；問題不在隨機性。","答對了。這是講義介紹 HDBSCAN 的動機：它不必指定 ε，而是在各種密度尺度下看哪些群能穩定存在，用 min_cluster_size 決定多小的群還算一群。","不對。DBSCAN 不需要群數，群數是由 ε 與 minPts 決定的結果。","不對。DBSCAN 不是迭代最佳化，沒有收斂問題；雜訊點是它的輸出之一。"]}];
+const BANKQUIZ = [{"topic":"主成分的解","q":"資料已逐欄置中，S = XᵀX／n。第一主成分的負荷向量 φ₁（長度 1）是什麼？","options":["S 最大特徵值對應的特徵向量","S 最小特徵值對應的特徵向量","S 對角線上數值最大的那一欄","各變數的平均向量"],"answer":0,"why":["答對了。限制 φᵀφ = 1 後取駐點得到 Sφ = λφ，左乘 φᵀ 得投影變異 φᵀSφ = λ，所以要取最大的特徵值。","不對。最小特徵值方向的投影變異最小，正好相反。","不對。S 的對角線是各變數自己的變異數；第一主成分是所有單位長度線性組合中變異最大的方向，通常同時用到很多變數。","不對。資料置中後平均向量是 0，它不是一個方向。"]},{"topic":"SVD 與得分","q":"USArrests 標準化後的資料矩陣寫成 X = UDVᵀ（精簡 SVD）。50 個州在各主成分上的得分排在哪個矩陣？","options":["V","UD","D²／n","XᵀX"],"answer":1,"why":["不對。V 的每一欄是負荷向量，長度是 p，描述的是變數的組合方式。","答對了。把每筆資料投影到 V 的各欄：XV = UDVᵀV = UD，每一列是一個州的得分。","不對。D²／n 的對角元素是各主成分得分的變異數，不是得分本身。","不對。XᵀX 是 p × p 的矩陣（除以 n 就是共變異數矩陣），跟觀測筆數無關。"]},{"topic":"PVE 與重建誤差","q":"某置中資料的前兩個主成分累積 PVE 是 0.87。只用前兩個主成分重建資料矩陣，代表什麼？","options":["每一筆資料的重建誤差都是 13%","殘差平方和占總平方和的 13%","每個原始變數各保留了 87% 的變異","用這兩個主成分做分類的正確率是 87%"],"answer":1,"why":["不對。0.13 是整批資料加總的比例，個別資料的誤差有大有小。","答對了。總平方和＝前 M 個主成分的平方和＋重建誤差平方和，所以 RSS／TSS = 1 − 0.87。","不對。PVE 是對全部變數加總；有些變數可能幾乎完全被保留，有些幾乎沒有。","不對。PVE 沒有用到任何標籤，跟分類正確率無關。"]},{"topic":"SNE 的不對稱成本","q":"講義的例子：p = 0.8、q = 0.2 時那一項是 1.11；p = 0.2、q = 0.8 時那一項是 −0.277。哪一個解讀正確？","options":["把遠點拉近可以讓總成本變成負的","把真正的近鄰放遠，代價遠比把不相近的點放近大；單項可以是負的，但整個 KL 不會小於 0","兩種錯誤的代價其實一樣","KL 對 P 與 Q 是對稱的，所以順序無所謂"],"answer":1,"why":["不對。q 要加總為 1，把某個遠點的 q 拉高，會壓低真正近鄰的 q，其他項的成本跟著變大；整個 KL(P‖Q) 永遠 ≥ 0。","答對了。這就是 SNE 偏重局部結構的原因：鄰居被拉遠的懲罰重，非鄰居被放近的懲罰輕。","不對。1.11 與 −0.277 的差距正說明兩種錯誤的代價不同。","不對。KL(P‖Q) 與 KL(Q‖P) 一般不相等（這一題的兩個分佈剛好對稱，兩個方向會相等）。SNE 偏重局部結構，是因為單項 p log(p／q) 對「p 大、q 小」的懲罰遠大於「p 小、q 大」。"]},{"topic":"early exaggeration","q":"t-SNE 的更新式中，把 α 從 1 調到 12（位置暫時不動），直接改變的是什麼？","options":["步長 h","吸引項與斥力項一起放大 12 倍","只有吸引項（pᵢⱼ 那一項）放大","正規化常數 Z 的定義"],"answer":2,"why":["不對。h 是另一個參數；放大 h 會讓兩種力等比例變大，α 不會。","不對。α 只乘在 pᵢⱼ 上，斥力項的 qᵢⱼ 不受影響。","答對了。位置不變時 Q 與 Z 都不變，只有吸引係數乘上 α，所以同群的點會先被拉在一起。","不對。Z 只由目前的低維座標決定，與 α 無關。"]},{"topic":"perplexity","q":"若某點的條件鄰居機率剛好平均分在 8 個點上、其餘為 0，它的 perplexity 2<sup>H(Pᵢ)</sup> 是多少？","options":["3","8","16","64"],"answer":1,"why":["不對。3 是熵 H = log₂8，不是 perplexity。","答對了。熵是 log₂8 = 3，2³ = 8。perplexity 是「有效鄰居數」；權重不平均時它不是硬性的第 k 近鄰截斷。","不對。16 對應的是熵 4，也就是平均分在 16 個點上。","不對。64 對應的是熵 6。"]},{"topic":"linkage 的選擇","q":"想用相關係數距離做階層式分群，又希望群的大小不要太懸殊，講義建議哪一種 linkage？","options":["Ward","Single","Average","Centroid"],"answer":2,"why":["不對。Ward 每次合併使群內平方和增加最少，講義引用的比較裡它的群大小最均勻；但它依賴平方和分解，只能搭配歐氏距離。","不對。講義引用的比較裡，single linkage 最容易長成一大群加上許多小群（rich get richer），被評為最差的策略；它在非球狀資料上仍有用途，但不符合「群大小不要太懸殊」。","答對了。不是歐氏距離時，average linkage 是講義建議的替代。","不對。Centroid 用的是群平均向量之間的距離，可能出現反轉，也不適合相關係數距離。"]},{"topic":"為什麼需要 HDBSCAN","q":"同一份資料裡有一個很密的小群和一個很稀疏的大群。用 DBSCAN 調了好幾組 ε 都不理想。講義怎麼解釋，又建議怎麼做？","options":["DBSCAN 每次執行結果都不同，多跑幾次取最好的就好","單一的 ε 等於只用一個密度門檻：ε 小，稀疏群變雜訊；ε 大，密群可能透過橋接點連成一片。HDBSCAN 把 DBSCAN 改成密度階層，改用 min_cluster_size 挑出穩定的群","應該先指定群數 K，再把 K 交給 DBSCAN","雜訊點太多時 DBSCAN 不會收斂，所以要先刪掉雜訊"],"answer":1,"why":["不對。核心點與群的連通關係是確定的，只有同時鄰近兩群的邊界點會因走訪順序而換群；問題不在隨機性。","答對了。這是講義介紹 HDBSCAN 的動機：它不必指定 ε，而是在各種密度尺度下看哪些群能穩定存在，用 min_cluster_size 決定多小的群還算一群。","不對。DBSCAN 不需要群數，群數是由 ε 與 minPts 決定的結果。","不對。DBSCAN 不是迭代最佳化，沒有收斂問題；雜訊點是它的輸出之一。"]},{"topic":"single 與 complete linkage","q":"一維資料 0、1、2、3、4，用階層式分群並在高度 1.5 切樹。single 與 complete linkage 各得到幾群？","options":["兩者都是五群，因為切線比最大距離 4 低很多","single 一群；complete 三群（兩對加一個單點）","single 三群；complete 一群，因為 complete 看最大距離，比較容易合併","兩者都是一群，因為相鄰兩點都只差 1"],"answer":1,"why":["不對。single 只要有一串相鄰的點距離都不超過 1.5，就會連成同一群；相鄰兩點都只差 1。","答對了。single 的群是「距離不超過 1.5 的點對」連起來的連通塊，五點連成一串；complete 要求群裡任兩點距離都不超過 1.5，所以群的直徑受限，只能兩兩成對。相鄰距離都一樣，哪兩對成對由同距時的規則決定，例如 {0, 1}、{2, 3}、{4}，但群數一定是三。","說反了。complete 用最大距離，條件最嚴，最不容易合併；容易一路黏成一大群的是 single。","只對了一半。single 會連成一群，但 complete 要求群內任兩點的距離都不超過 1.5，0 與 4 相差 4，不可能同群。"]},{"topic":"centroid linkage 的反轉","q":"三點 A = (−1, 0)、B = (1, 0)、C = (0, 1.8)，用 centroid linkage。兩次合併的高度依序是多少？這代表什麼？","options":["2，接著 1.8：第二次合併比第一次低，樹狀圖出現反轉","2，接著約 2.06：高度一路往上，沒有問題","1.8，接著 2：先合併 C 與 A、B 的形心","2，接著 2：三點兩兩距離相同"],"answer":0,"why":["答對了。d(A, B) = 2 最小，先合併；新形心 (0, 0) 到 C 只有 1.8。合併高度下降就是反轉，群仍然是巢狀的，但切線難以解讀。","約 2.06 是 C 到 A 或 B 的距離，single、complete、average 會用到它；centroid 用的是新形心 (0, 0) 到 C 的距離 1.8。","第一步只能合併原本的點，A、B 的形心要等它們合併後才存在；一開始最近的一對是 A、B，距離 2。","不對。d(A, B) = 2，d(A, C) = d(B, C) = √(1 + 1.8²) ≈ 2.06，三者不相等。"]},{"topic":"用目標值選 K","q":"把 K-means 的目標值（inertia）對 K = 1, 2, …, 10 畫出來。下面哪個說法正確？","options":["選目標值最小的 K 就好，那就是資料真正的群數","全域最小值不會隨 K 變大，所以不能直接挑最小值；手肘法只是經驗法則","目標值的下降幅度一定愈來愈小，所以手肘一定存在而且唯一","只要 K-means 有收斂，每次跑出來的曲線一定單調遞減"],"answer":1,"why":["不對。多一個群心不會讓任何一點離最近群心更遠，全域最小值隨 K 單調不增，K = n 時是 0，所以最大的 K 一定讓最佳目標值降到最低（也可能和較小的 K 並列）。","答對了。J*(K+1) ≤ J*(K) 只保證曲線往下；下降幅度不一定遞減，手肘可能不明顯。每個 K 跑到的又只是局部最佳，所以要多跑幾組初始值。","不對。只有全域最小值單調不增有保證，下降幅度 J(K) − J(K+1) 不一定遞減，曲線可能沒有明顯的肘點，也可能有好幾個。","不對。收斂只代表停在局部最佳。不同 K 各自停在不同的局部最佳時，K+1 的結果可能比 K 還差。"]}];
 /* ===== 題庫自我檢測引擎（資料在 BANKQUIZ） ===== */
 (() => {
   const box = document.getElementById('bqBox');

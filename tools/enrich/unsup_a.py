@@ -395,7 +395,7 @@ def _scaling(old):
   變數都是同一種單位時，可以標準化也可以不標準化，看分析目的。</p>
 ''' + info("同單位時不一定要標準化", r'''變數本來就同單位、而且尺度差異本身有意義時，縮成標準差 1 會把真實的變異差異抹掉。
   例如基因表現量：所有基因用同一種方法、同一個單位量測，某些基因變異大本身就是資訊。
-  Lab 對 NCI60 仍然做了 <code>StandardScaler()</code>，但也註明這裡其實可以合理主張不要縮放。''', "warm")
+  Lab 對 NCI60 仍然做了 <code>StandardScaler()</code>，但也註明這裡可以合理主張不要縮放。''', "warm")
 
     sign = r'''
   <h3>二、符號：翻掉不影響任何結論</h3>
@@ -440,7 +440,7 @@ def _scaling(old):
     svd_lab = detail("w07-detail-svd-lab", "方法示範與原 Lab：用 <code>np.linalg.svd</code> 算主成分", r'''
 ''' + lab("對標準化的 USArrests 做 SVD", 48, 48,
           note="<code>full_matrices=False</code> 給出精簡的 SVD：$U$ 是 50×4、$D$ 只回傳 4 個奇異值。"
-               "numpy 的第三個回傳值其實是 $V^T$，Lab 把它命名為 <code>V</code>，所以它的每一<strong>列</strong>才是一個負荷向量。") + "\n"
+               "numpy 的第三個回傳值是 $V^T$，Lab 把它命名為 <code>V</code>，所以它的每一<strong>列</strong>才是一個負荷向量。") + "\n"
               + lab("numpy 的第三個回傳值與 <code>components_</code>", 50, 50) + "\n"
               + lab("同一組負荷向量，sklearn 的版本", 51, 51,
                     note="兩者逐列比較，四個方向都差一個 $-1$（下面得分的四欄也一樣）。第 1、3、4 個方向是兩個函數回傳的符號不同；第 2 個方向是因為 Lab 前面畫 biplot 時，已經手動把 <code>components_</code> 的第二列乘了 $-1$。") + "\n"
