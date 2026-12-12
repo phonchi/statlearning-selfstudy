@@ -26,6 +26,7 @@ DECK_ORDER = [
     "08_Tree-Based_Methods.pdf",
     "09_Support_Vector_Machines.pdf",
     "12_Unsupervised_learning.pdf",
+    "10_Deep_journey.pdf",
     "01-06_Recap.pdf",
 ]
 
@@ -72,7 +73,7 @@ def main(argv):
         stem = name.split("_")[0].replace("-", "_")      # 01 / 12 / 01_06
         dest = SRC_INDEX / f"deck_{stem}.tsv"
         body = [f"# {name}\t{len(rows)} 頁", "# page\ttitle"]
-        body += [f"{p}\t{t}" for p, t in rows]
+        body += [f"{p}\t{t or '（無文字標題）'}" for p, t in rows]
         dest.write_text("\n".join(body) + "\n", encoding="utf-8")
         print(f"  {dest.name:18s} {len(rows):3d} 頁  ← {name}")
 

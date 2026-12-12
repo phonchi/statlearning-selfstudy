@@ -193,10 +193,14 @@ def ex_head(p: P.Page) -> str:
   每個選項都有解說，答完後可以核對自己的理由。第 2 章起另有課本習題可練習。</p>
   <div class="sol-links">{pills}</div>"""
     n_site = len(links)
+    if p.stem == "deep_learning":
+        intro = "練習安排在各個主題旁。先自行作答，再用選項回饋核對推理。"
+    else:
+        intro = (f"下面幾題取自 ISLP §{P.EX_SEC[p.islp]} 的課後習題，題號都對得回課本。先自己想過再點選項；"
+                 f"\n  每個選項都有解說；需要完整解答時，可查閱下面{n_site}個站。")
     return f"""  <div class="section-number">EXERCISES · 練習</div>
   <h2>動手驗證：教科書第 {p.islp} 章精選題 {S.badge(p, 'ISLP §' + P.EX_SEC[p.islp] + ' 習題')}</h2>
-  <p>下面幾題取自 ISLP §{P.EX_SEC[p.islp]} 的課後習題，題號都對得回課本。先自己想過再點選項；
-  每個選項都有解說；需要完整解答時，可查閱下面{n_site}個站。</p>
+  <p>{intro}</p>
   <div class="sol-links">{pills}</div>"""
 
 

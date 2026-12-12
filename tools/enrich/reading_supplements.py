@@ -174,10 +174,11 @@ def apply_reading(stem, bodies, pagejs):
         bodies['rnn'] = _heading(bodies['rnn'], '將時間序列整理成訓練樣本', p+'sequence-data', '延伸：時間序列輸入、落後期與評估', through_end=True)
         bodies['rnn'] = _heading(bodies['rnn'], '官方 lab §10.9.6：LSTM 與時間序列', p+'lstm', '完整實作：LSTM、NYSE 與模型表現比較')
         bodies['rnn'] = _cards(bodies['rnn'], ['詞袋 ＋'], p+'bow', '完整實作：詞袋網路')
-        bodies['fitting'] = _heading(bodies['fitting'], '反向傳播：每一個參數要往哪裡更新？', p+'gradients', '計算細節：反向傳播與正則化', through_end=True)
+        bodies['fitting'] = _heading(bodies['fitting'], '反向傳播：每一個參數要往哪裡更新？', p+'gradients', '計算細節：從單隱藏層到多層網路的梯度', through_end=True)
         bodies['fitting'] = _widget(bodies['fitting'], 'w11gdChart', p+'gd-experiment', '數值實驗：起點與步長如何影響梯度下降')
-        _section(bodies, 'doubledesc', p+'double-descent', '進階：內插、最小範數與雙下降', '<p>模型更大時，測試誤差不一定只升不降；但模型大小也不能代替驗證。先建立簡單基準，再用獨立資料判斷增加複雜度是否有幫助。</p>')
-        bodies['exercises'] += '<p>參數計算、softmax 性質與模型結果的練習，已放在各節相應的收合延伸中。第一輪先確認你能說明各種架構保留什麼資訊，以及訓練和驗證各負責什麼。</p>'
+        _section(bodies, 'doubledesc', p+'double-descent', '進階：內插、最小範數與雙下降', '')
+        bodies['exercises'] += ('<p>用 ISLP 課後題練習 <a href="#w11detail-parameters">多層網路參數與 softmax</a>、'
+                                '<a href="#w11detail-cifar">卷積參數</a>和<a href="#w11detail-hitters">模型評估</a>。</p>')
 
     elif stem == '00a_why_code':
         bodies['habits'] = _cards(bodies['habits'], ['練習讀表'], p+'table-reading', '再練一次：讀取另一份示範資料')

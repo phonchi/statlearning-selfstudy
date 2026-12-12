@@ -139,7 +139,7 @@ def build_html():
       <p>本站以 <cite>An Introduction to Statistical Learning with Applications in Python</cite>（簡稱 ISLP）
       與課程講義為主教材。<strong>先用例子理解問題，再動手驗證直覺。</strong>
       章節旁的中文來源標記列出課本章節與講義主題，並可連到同頁完整書目；需要程式操作時，可開啟對應的原課程 Lab。<br>
-      深度學習對應 ISLP 第 10 章，列為課外補充，程式與輸出引用課本官方的英文 lab。<br>
+      深度學習搭配課程講義與 ISLP 第 10 章，程式與輸出引用 ISLP 官方 Lab。<br>
       <strong>不知道從哪開始？</strong>先看<a href="#pre">課前準備</a>（不需要程式基礎）；
       正課需要補基礎時，可查<a href="#statistics">統計附錄</a>或<a href="#appendix">Python 附錄</a>。
       課前準備與兩組附錄都是選讀，不列入評分。</p>
@@ -203,7 +203,7 @@ def build_readme():
     for seq, p in enumerate([q for q in P.PAGES if q.kind == "core"], 1):
         parts, cards, qs, widgets = counts(p)
         對應 = p.islp_label + (f"／{p.esl_label}" if p.esl_label else "")
-        講義 = f"講義 {p.deck_no}" if p.deck else "—"     # 補充章沒有講義
+        講義 = f"講義 {p.deck_no}" if p.deck else "—"
         rows.append(f"| {seq:02d} | [{p.plain}]({p.file}) | {對應} | {講義} |")
     table = "\n".join(rows)
 
@@ -284,8 +284,8 @@ NSYSU MATH524「統計學習與資料探勘」的互動自學配套網站，分�
 正課以現行課程講義與必要的原 Lab 為依據；統計附錄依 Seeing Theory 網站與講義，
 Python 附錄使用原課程 Lab 的必要程式。各頁保留教材來源連結。
 
-「深度學習」是補充章，以 ISLP 第 10 章及[官方 Lab](https://github.com/intro-stat-learning/ISLP_labs)
-（BSD 2-Clause 授權）為指定來源，維持補充教材定位。圖解標示課程資料或概念示意；內部來源與驗證紀錄供維護時查閱。
+深度學習依課程講義介紹網路、訓練、卷積、序列與注意力，並搭配 ISLP 第 10 章與
+[官方 Lab](https://github.com/intro-stat-learning/ISLP_labs) 的範例練習。
 
 ## 技術
 

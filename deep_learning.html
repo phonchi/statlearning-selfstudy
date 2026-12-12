@@ -4,8 +4,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content="深度學習（補充） — Deep Learning 互動自學頁。ISLP 第 10 章 — 本課未授課，補充自學。NSYSU MATH524 統計學習與資料探勘。">
-<title>深度學習（補充） — Deep Learning Interactive（Python）</title>
+<meta name="description" content="深度學習 — Deep Learning 互動自學頁。從感知器與梯度下降，到卷積、序列與注意力。NSYSU MATH524 統計學習與資料探勘。">
+<title>深度學習 — Deep Learning Interactive（Python）</title>
 <script>
   MathJax = { tex: { inlineMath: [['$','$']], displayMath: [['$$','$$']] },
              options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] } };
@@ -679,13 +679,16 @@ mjx-container::-webkit-scrollbar-thumb{background:var(--card-border);border-radi
 <!-- GEN:BEGIN floatnav -->
 <nav class="float-nav" id="floatNav" aria-label="章節導覽">
   <div class="fn-title">章節導覽</div>
-  <a href="#prologue" data-target="prologue"><span class="fn-num">P00</span><span class="fn-name">先看它跟迴歸的關係</span></a>
-  <a href="#single" data-target="single"><span class="fn-num">P01</span><span class="fn-name">單層神經網路</span></a>
-  <a href="#multi" data-target="multi"><span class="fn-num">P02</span><span class="fn-name">多層與 MNIST</span></a>
-  <a href="#cnn" data-target="cnn"><span class="fn-num">P03</span><span class="fn-name">卷積神經網路</span></a>
-  <a href="#rnn" data-target="rnn"><span class="fn-num">P04</span><span class="fn-name">文件分類與 RNN</span></a>
-  <a href="#fitting" data-target="fitting"><span class="fn-num">P05</span><span class="fn-name">怎麼擬合</span></a>
-  <a href="#doubledesc" data-target="doubledesc"><span class="fn-num">P06</span><span class="fn-name">雙下降與該不該用</span></a>
+  <a href="#prologue" data-target="prologue"><span class="fn-num">P00</span><span class="fn-name">從感知器開始</span></a>
+  <a href="#single" data-target="single"><span class="fn-num">P01</span><span class="fn-name">一層隱藏層</span></a>
+  <a href="#multi" data-target="multi"><span class="fn-num">P02</span><span class="fn-name">多層、MNIST 與損失</span></a>
+  <a href="#fitting" data-target="fitting"><span class="fn-num">P03</span><span class="fn-name">梯度下降與反向傳播</span></a>
+  <a href="#regularization" data-target="regularization"><span class="fn-num">P04</span><span class="fn-name">正則化與早停</span></a>
+  <a href="#stability" data-target="stability"><span class="fn-num">P05</span><span class="fn-name">梯度與訓練穩定性</span></a>
+  <a href="#doubledesc" data-target="doubledesc"><span class="fn-num">P06</span><span class="fn-name">模型選擇與雙下降</span></a>
+  <a href="#cnn" data-target="cnn"><span class="fn-num">P07</span><span class="fn-name">卷積神經網路</span></a>
+  <a href="#rnn" data-target="rnn"><span class="fn-num">P08</span><span class="fn-name">文件分類與 RNN</span></a>
+  <a href="#attention" data-target="attention"><span class="fn-num">P09</span><span class="fn-name">注意力與 Transformer</span></a>
   <a href="#exercises" data-target="exercises"><span class="fn-num">EX</span><span class="fn-name">練習題</span></a>
   <a href="#reference" data-target="reference"><span class="fn-num">速查</span><span class="fn-name">重點速查與來源</span></a>
   <a href="#cards" data-target="cards"><span class="fn-num">CARD</span><span class="fn-name">關鍵詞彙卡</span></a>
@@ -700,8 +703,8 @@ mjx-container::-webkit-scrollbar-thumb{background:var(--card-border);border-radi
   </svg>
   <div class="hero-content">
     <h1><span class="orange">神經網路</span>：把非線性一層一層疊起來</h1>
-    <div class="subtitle">ISLP 第 10 章 — 本課未授課，補充自學</div>
-    <div class="big-formula">隱藏層｜ReLU｜softmax｜卷積與池化｜RNN｜反向傳播＋SGD｜dropout｜雙下降</div>
+    <div class="subtitle">從感知器與梯度下降，到卷積、序列與注意力</div>
+    <div class="big-formula">隱藏層｜softmax 與交叉熵｜反向傳播｜正則化｜批次正規化｜CNN｜RNN｜注意力</div>
     <div class="scroll-hint">向下捲動開始互動<span>↓</span></div>
   </div>
 </div>
@@ -709,26 +712,29 @@ mjx-container::-webkit-scrollbar-thumb{background:var(--card-border);border-radi
 <div class="container">
 <!-- GEN:BEGIN studyguide -->
 <div class="study-guide">
-  <div class="sg-title">📌 本頁使用方式（ISLP Ch.10 · 補充）</div>
+  <div class="sg-title">📌 本頁使用方式（ISLP Ch.10｜講義 10）</div>
   <p>① <strong>依序閱讀</strong>：每節先讀說明；遇到互動元件時，<em>先預測結果，再操作驗證</em>。
-  ② <strong>對照課本</strong>：章節旁標示課本節號，正文保留核心公式與短例，細節與證明預設收合；可展開推導，並對照原書。
+  ② <strong>對照來源</strong>：章節旁標示課本章節與講義主題，正文保留公式、條件與算例；計算細節、完整實作與證明預設收合，可按需要展開。來源標記可查原教材。
   ③ <strong>檢查理解</strong>：答錯時先看回饋，再回到相關說明；標為延伸的內容可留待第二輪。
   ④ 最後翻<a href="#cards">關鍵詞彙卡</a>自測術語，並用 <a href="#reference">重點速查與來源</a>查閱。</p>
   <p class="source-intro">教科書：<cite>An Introduction to Statistical Learning with Applications in Python</cite>（ISLP）；<br>進階參考：<cite>The Elements of Statistical Learning</cite>（ESL）。章節旁的來源標記可點到本頁書目。</p>
-  <div class="sg-links"><a href="https://github.com/intro-stat-learning/ISLP_labs/blob/6bf6160a3dd180c6651ba06655b453e81f91dc20/Ch10-deeplearning-lab.ipynb" target="_blank" rel="noopener">📓 ISLP 官方 Lab</a><a href="https://www.statlearning.com/" target="_blank" rel="noopener">📖 統計學習教科書（ISLP）</a><a href="https://hastie.su.domains/ElemStatLearn/" target="_blank" rel="noopener">📗 進階參考書（ESL）</a><a href="index.html">🏠 章節總覽</a></div>
+  <div class="sg-links"><a href="https://phonchi.github.io/nsysu-math524/static_files/presentations/10_Deep_journey.pdf" target="_blank" rel="noopener">📑 講義 10 PDF</a><a href="https://github.com/intro-stat-learning/ISLP_labs/blob/6bf6160a3dd180c6651ba06655b453e81f91dc20/Ch10-deeplearning-lab.ipynb" target="_blank" rel="noopener">📓 ISLP 官方 Lab</a><a href="https://www.statlearning.com/" target="_blank" rel="noopener">📖 統計學習教科書（ISLP）</a><a href="https://hastie.su.domains/ElemStatLearn/" target="_blank" rel="noopener">📗 進階參考書（ESL）</a><a href="index.html">🏠 章節總覽</a></div>
 </div>
 <!-- GEN:END studyguide -->
 <!-- GEN:BEGIN toc -->
 <div class="toc">
   <div class="toc-title">CONTENTS · 內容目錄</div>
   <div class="toc-grid">
-    <a href="#prologue"><span class="toc-num">P00</span>先看它跟迴歸的關係</a>
-    <a href="#single"><span class="toc-num">P01</span>單層神經網路</a>
-    <a href="#multi"><span class="toc-num">P02</span>多層與 MNIST</a>
-    <a href="#cnn"><span class="toc-num">P03</span>卷積神經網路</a>
-    <a href="#rnn"><span class="toc-num">P04</span>文件分類與 RNN</a>
-    <a href="#fitting"><span class="toc-num">P05</span>怎麼擬合</a>
-    <a href="#doubledesc"><span class="toc-num">P06</span>雙下降與該不該用</a>
+    <a href="#prologue"><span class="toc-num">P00</span>從感知器開始</a>
+    <a href="#single"><span class="toc-num">P01</span>一層隱藏層</a>
+    <a href="#multi"><span class="toc-num">P02</span>多層、MNIST 與損失</a>
+    <a href="#fitting"><span class="toc-num">P03</span>梯度下降與反向傳播</a>
+    <a href="#regularization"><span class="toc-num">P04</span>正則化與早停</a>
+    <a href="#stability"><span class="toc-num">P05</span>梯度與訓練穩定性</a>
+    <a href="#doubledesc"><span class="toc-num">P06</span>模型選擇與雙下降</a>
+    <a href="#cnn"><span class="toc-num">P07</span>卷積神經網路</a>
+    <a href="#rnn"><span class="toc-num">P08</span>文件分類與 RNN</a>
+    <a href="#attention"><span class="toc-num">P09</span>注意力與 Transformer</a>
     <a href="#exercises"><span class="toc-num">EX</span>練習題</a>
     <a href="#reference"><span class="toc-num">速查</span>重點速查與來源</a>
     <a href="#cards"><span class="toc-num">CARD</span>關鍵詞彙卡</a>
@@ -738,52 +744,35 @@ mjx-container::-webkit-scrollbar-thumb{background:var(--card-border);border-radi
 <section id="prologue">
 <!-- GEN:BEGIN sec:prologue -->
   <div class="section-number">PROLOGUE · 開場</div>
-  <h2>從線性模型理解神經網路的隱藏層 <span class="sec-badge"><a href="#w11-source-islp">教科書 · 第 10 章開頭</a></span></h2>
+  <h2>感知器如何從加權和做決定 <span class="sec-badge">講義 10 · 神經網路起點</span><span class="sec-badge"><a href="#w11-source-islp">教科書 · 第 10 章開頭</a></span></h2>
 <!-- GEN:END sec:prologue -->
 
-  <p><strong>本課沒有教第 10 章</strong>。它不在考試範圍，
-  也沒有對應的講義與 lab。放上來是因為前面九章把「線性模型 → 加彈性 → 加正則化 →
-  換基底 → 集成」這條線走完之後，深度學習正好是同一條線的下一步，可以銜接前面的內容。</p>
+<p>一個感知器（perceptron）先算 $z=b+w^\top x$，再用階躍函數判斷
+$z\ge 0$ 時輸出 1，其餘輸出 0。權重決定各個輸入往哪個方向推動預測，
+偏置 $b$ 平移門檻。它和邏輯斯迴歸的分類邊界都可以是 $b+w^\top x=0$，
+但感知器直接給類別，邏輯斯迴歸先給機率。</p>
+<p>單個感知器只能用一道線性邊界。講義的互斥或（XOR）有兩個正例和兩個負例，
+同類各站在方形的對角，一條直線無法把兩類分開。可以讓隱藏單元先各判斷一個條件，
+由輸出單元再組合它們。接下來把階躍換成能用梯度訓練的激發函數，就能從資料學出這些中間特徵。</p>
+<p>先用手寫數字走完一次分類、訓練和驗證，再比較影像與序列所需要的架構。
+ISLP 的 Hitters、MNIST、CIFAR-100、IMDB 和 NYSE 範例可以接著練習。</p>
+<p class="source-note"><a href="https://dafriedman97.github.io/mlbook/content/c3/s1/perceptron.html">感知器的決策與更新規則</a></p>
 
-  <p>ISLP 從模型形式介紹神經網路：把式子攤開來看，它就是
-  <strong>線性模型套一層非線性再線性組合一次</strong>。單層網路的預測函數長這樣：</p>
-
+  <p>接下來的一層隱藏層模型在兩次加權和之間放入激發函數 g。</p>
   $$f(X) = \beta_0 + \sum_{k=1}^{K} \beta_k \, g\!\left(w_{k0}
     + \sum_{j=1}^{p} w_{kj} X_j\right) \tag{10.1}$$
-
-  <p>把 g 換成恆等函數，整條式子會塌回線性迴歸：兩層線性組合疊起來還是線性組合。
-  其中 g 提供非線性，其餘部分沿用線性組合。</p>
-
-<div class="info-box">
-  <span class="info-label">這一章的六個主題</span>
-  <strong>1. 單層網路（§10.1）：</strong>一層隱藏層，非線性從哪裡進來。<br>
-  <strong>2. 多層與 MNIST（§10.2）：</strong>疊第二層、softmax 輸出、參數量快速增加。<br>
-  <strong>3. 卷積網路（§10.3）：</strong>權重共享與池化，把影像的結構寫進架構裡。<br>
-  <strong>4. 文件分類與 RNN（§10.4–10.5）：</strong>順序有意義的時候，詞袋不夠用。<br>
-  <strong>5. 怎麼擬合（§10.7）：</strong>反向傳播、SGD、dropout。<br>
-  <strong>6. 雙下降（§10.8）：</strong>參數比樣本還多，測試誤差為什麼還會再降一次。
-</div>
-
-  <p>還有一個貫串全章的問題，§10.6 專門處理：<strong>什麼時候該用深度學習、什麼時候不該。</strong>
-  ISLP 的立場很明確，Hitters 那個例子就是拿來說服你的——神經網路跟線性迴歸打平，
-  而線性模型看得懂、講得清。他們搬出奧坎剃刀：表現差不多的時候，挑簡單的那個。</p>
-
-<div style="overflow-x:auto;"><table class="cmp-table" style="width:100%;font-size:.85rem;">
-  <thead><tr><th></th><th>線性迴歸</th><th>神經網路</th></tr></thead>
-  <tbody><tr><td>參數怎麼來</td><td>閉式解，一次算完</td><td>梯度下降，要迭代、要調</td></tr><tr><td>有幾個要調的東西</td><td>幾乎沒有</td><td>層數、寬度、學習率、批次大小、dropout、epoch 數…</td></tr><tr><td>係數能解讀嗎</td><td>能，還有標準誤與 p 值</td><td>不能，是黑盒子</td></tr><tr><td>什麼時候贏</td><td>n 不大、訊號接近線性、要解釋</td><td>n 很大、訊噪比高、輸入有空間或時間結構</td></tr></tbody>
-</table></div>
 
 <div class="quiz-box">
   <div class="quiz-label">QUIZ · 非線性從哪裡來</div>
   <p>式 10.1 裡如果把 g(z) 換成恆等函數 g(z) = z，這個「神經網路」會變成什麼？</p>
-  <div class="quiz-options" id="qWhyNNOptions"><div class="quiz-opt" data-correct="false" data-fb="「多」不等於「非線性」。K 個單元各自算一個線性函數，加總起來仍然是線性函數。非線性只能從每個單元裡那個 g 進來，加總這個動作本身不會產生它。" onclick="quizCheck('qWhyNN', this)"><span class="opt-letter">(A)</span> 還是非線性的，因為有 K 個隱藏單元在加總</div><div class="quiz-opt" data-correct="true" data-fb="對。代進去展開會得到 β₀ + Σₖ βₖwₖ₀ + Σⱼ (Σₖ βₖwₖⱼ) Xⱼ，括號裡的和式就是 Xⱼ 的新係數。不管疊幾層都一樣：&lt;strong&gt;線性組合的線性組合還是線性組合&lt;/strong&gt;。這就是為什麼 g 非得是非線性的。" onclick="quizCheck('qWhyNN', this)"><span class="opt-letter">(B)</span> 退化成 X₁, …, X_p 的線性模型，隱藏層完全白費</div><div class="quiz-opt" data-correct="false" data-fb="多項式要有乘冪才會出現。式 10.1 從頭到尾只有加法與乘常數，g 是恆等函數時連二次項都生不出來。順帶一提，g 若取 g(z) = z² 倒是真的會生出交互項，ISLP §10.1 式 10.8 就示範了 (X₁+X₂)²/4 − (X₁−X₂)²/4 = X₁X₂。" onclick="quizCheck('qWhyNN', this)"><span class="opt-letter">(C)</span> 會變成 K 次多項式迴歸，因為有 K 個隱藏單元</div></div>
+  <div class="quiz-options" id="qWhyNNOptions"><div class="quiz-opt" data-correct="true" data-fb="對。代進去展開會得到 β₀ + Σₖ βₖwₖ₀ + Σⱼ (Σₖ βₖwₖⱼ) Xⱼ，括號裡的和式就是 Xⱼ 的新係數。不管疊幾層都一樣：&lt;strong&gt;線性組合的線性組合還是線性組合&lt;/strong&gt;。這就是為什麼 g 非得是非線性的。" onclick="quizCheck('qWhyNN', this)"><span class="opt-letter">(A)</span> 退化成 X₁, …, X_p 的仿射模型，可用單一層表示</div><div class="quiz-opt" data-correct="false" data-fb="「多」不等於「非線性」。K 個單元各自算一個線性函數，加總起來仍然是線性函數。非線性只能從每個單元裡那個 g 進來，加總這個動作本身不會產生它。" onclick="quizCheck('qWhyNN', this)"><span class="opt-letter">(B)</span> 還是非線性的，因為有 K 個隱藏單元在加總</div><div class="quiz-opt" data-correct="false" data-fb="多項式要有乘冪才會出現。式 10.1 從頭到尾只有加法與乘常數，g 是恆等函數時連二次項都生不出來。順帶一提，g 若取 g(z) = z² 倒是真的會生出交互項，ISLP §10.1 式 10.8 就示範了 (X₁+X₂)²/4 − (X₁−X₂)²/4 = X₁X₂。" onclick="quizCheck('qWhyNN', this)"><span class="opt-letter">(C)</span> 會變成 K 次多項式迴歸，因為有 K 個隱藏單元</div></div>
   <div class="quiz-feedback" id="qWhyNNFeedback"></div>
 </div>
 </section>
 <section id="single">
 <!-- GEN:BEGIN sec:single -->
-  <div class="section-number">PART 01 · 單層神經網路</div>
-  <h2>一層隱藏層：非線性怎麼進來的 <span class="sec-badge"><a href="#w11-source-islp">教科書 · 第 10.1 節</a></span><span class="sec-badge"><a href="#w11-source-esl">進階參考 · 第 11.3 節</a></span></h2>
+  <div class="section-number">PART 01 · 一層隱藏層</div>
+  <h2>在加權和之間加入非線性 <span class="sec-badge">講義 10 · 多層感知器</span><span class="sec-badge"><a href="#w11-source-islp">教科書 · 第 10.1 節</a></span><span class="sec-badge"><a href="#w11-source-esl">進階參考 · 第 11.3 節</a></span></h2>
 <!-- GEN:END sec:single -->
 
   <p>單層網路的結構只有三步：輸入做 K 組線性組合、每一組過同一個 g、
@@ -836,7 +825,7 @@ mjx-container::-webkit-scrollbar-thumb{background:var(--card-border);border-radi
     <div class="qa-a"><p>沒有公式，它是超參數，跟第 6 章的 λ、第 8 章的樹深度同一個地位，用交叉驗證或驗證集選。</p><p>實務上也常<strong>先把 K 開大，再靠正則化（dropout、權重衰減、早停）把彈性收回來</strong>，這種做法的理由見 §10.8：過度參數化的網路配上適當的訓練與正則化，有時能比參數較少的網路表現更好；SGD 並不普遍保證最平滑或最小範數解。</p></div>
   </details>
   <details class="qa-item"><summary>Q：為什麼要標準化輸入？</summary>
-    <div class="qa-a"><p>跟 SVM 與嶺迴歸的理由一樣：所有輸入共用同一個學習率與同一個權重衰減，尺度差很多時，數值大的那個變數會主宰梯度，小的那個幾乎不動。</p><p>官方 lab 的 Hitters 例子在 lasso 那條路上用 <code>StandardScaler</code> 包進 <code>Pipeline</code>，神經網路那條路則是先把整個 X 標準化再切訓練測試。要注意的是：<strong>標準化的統計量只能從訓練資料算</strong>，否則就是第 5 章講過的資料洩漏。</p></div>
+    <div class="qa-a"><p>特徵尺度差很多時，損失在不同參數方向的曲率也可能差很多。共用一個學習率時，最陡的方向可能限制能穩定使用的步長。可以對照<a href="#fitting">梯度下降的等高線</a>。</p><p>官方 Lab 的 Hitters 範例用 <code>Pipeline</code> 加 <code>StandardScaler</code> 擬合 lasso。神經網路則將切分後的建模矩陣直接轉成 tensor。自行加上標準化時，請由訓練部分估計平均與變異數，再用同一組統計量轉換驗證及測試資料。</p></div>
   </details>
 </div>
 
@@ -968,27 +957,27 @@ Estimated Total Size (MB): 0.09
         test_mae            221.83148193359375
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 [{&#x27;test_loss&#x27;: 107904.640625, &#x27;test_mae&#x27;: 221.83148193359375}]</pre></div>
-  <p class="dx-note"><code>test_mae</code> = <strong>221.83</strong>，比 lasso 的 235.68 好。但先別急著下結論——<strong>課本 Table 10.2 裡神經網路是輸的</strong>（MAE 257.4 對線性迴歸的 254.7）。同一份資料、同一個做法，換個切分與 epoch 數就換了名次，比較名次時也要交代這些設定。</p>
+  <p class="dx-note"><code>test_mae</code> = <strong>221.83</strong>，低於這份 Lab 的 lasso 235.68。ISLP 表 10.2 中神經網路的 MAE 是 257.4，線性迴歸是 254.7。單次結果無法分辨資料切分和訓練設定各自對差距的影響。</p>
   <span class="dx-src" data-lab-ch="10" data-lab-cells="56,58">來源：<a href="https://github.com/intro-stat-learning/ISLP_labs/blob/main/Ch10-deeplearning-lab.ipynb" target="_blank" rel="noopener"><code>Ch10-deeplearning-lab.ipynb</code></a></span>
 </div>
 
 <div class="quiz-box">
   <div class="quiz-label">QUIZ · 怎麼讀這組數字</div>
   <p>官方 lab 跑出線性 259.72、lasso 235.68、神經網路 221.83；課本 Table 10.2 卻是線性 254.7、lasso 252.3、神經網路 257.4。該怎麼解釋？</p>
-  <div class="quiz-options" id="qHitOptions"><div class="quiz-opt" data-correct="false" data-fb="「比較新」不代表比較準。兩邊都只是各跑一次的單一測試集結果，新舊不會改變這一點。真要說的話，兩組數字都不該被當成定論。" onclick="quizCheck('qHit', this)"><span class="opt-letter">(A)</span> 官方 lab 的版本比較新，所以它的數字才是對的</div><div class="quiz-opt" data-correct="true" data-fb="對。測試集只有 88 筆，MAE 差二三十完全可能只是切分運氣。第 5 章講過的事在這裡照樣成立：&lt;strong&gt;要比較模型，得用交叉驗證或重複多次切分&lt;/strong&gt;，需要更多切分或重複訓練的結果來判斷。ISLP 自己的結論是三個模型「表現相近」，然後選簡單的那個。" onclick="quizCheck('qHit', this)"><span class="opt-letter">(B)</span> 兩邊是不同的隨機切分與訓練設定，這種量級的差距落在單一測試集的變異裡，不能當成「神經網路比較好」的證據</div><div class="quiz-opt" data-correct="false" data-fb="反了，而且事實不對——lab 的 &lt;code&gt;HittersModel&lt;/code&gt; 裡就有 &lt;code&gt;nn.Dropout(0.4)&lt;/code&gt;，課本 Table 10.2 的註腳也說用了 10% dropout。兩邊都有正則化，差別在切分與訓練長度。" onclick="quizCheck('qHit', this)"><span class="opt-letter">(C)</span> 課本用了 dropout 而 lab 沒有，所以課本的神經網路比較差</div></div>
+  <div class="quiz-options" id="qHitOptions"><div class="quiz-opt" data-correct="false" data-fb="「比較新」不代表比較準。兩邊都只是各跑一次的單一測試集結果，新舊不會改變這一點。真要說的話，兩組數字都不該被當成定論。" onclick="quizCheck('qHit', this)"><span class="opt-letter">(A)</span> 官方 lab 的版本比較新，所以它的數字才是對的</div><div class="quiz-opt" data-correct="true" data-fb="對。若要比較穩健性，可在同一套切分下重複訓練，或用相同的重抽樣流程比較模型。ISLP 根據課本那次比較，認為三個模型表現接近，因此偏好解讀較容易的模型。" onclick="quizCheck('qHit', this)"><span class="opt-letter">(B)</span> 應各自讀取兩組結果。單次比較無法排除切分與訓練設定的影響。</div><div class="quiz-opt" data-correct="false" data-fb="Lab 的 &lt;code&gt;HittersModel&lt;/code&gt; 裡有 &lt;code&gt;nn.Dropout(0.4)&lt;/code&gt;。課本表 10.2 的說明也用了 dropout，兩者的設定並不相同。" onclick="quizCheck('qHit', this)"><span class="opt-letter">(C)</span> 課本用了 dropout 而 lab 沒有，所以課本的神經網路比較差</div></div>
   <div class="quiz-feedback" id="qHitFeedback"></div>
 </div>
 <div class="quiz-box">
   <div class="quiz-label">EXERCISE 4 · ISLP 10.10 第 5 題</div>
   <p>課本 Table 10.2 裡，三個模型依「平均絕對誤差」排出來的名次，跟依「測試 R²」排出來的名次不一樣。這怎麼可能？</p>
-  <div class="quiz-options" id="qEx4Options"><div class="quiz-opt" data-correct="true" data-fb="對。一筆殘差 100 對 MAE 的貢獻是另一筆殘差 50 的兩倍，對平方誤差的貢獻卻是四倍。所以&lt;strong&gt;「多數點準、少數點誤差很大」的模型 MAE 會贏、R² 會輸&lt;/strong&gt;，反之亦然。Hitters 的薪水分布右偏、有幾個天價球員，正是會出現這種分歧的典型情況。" onclick="quizCheck('qEx4', this)"><span class="opt-letter">(A)</span> 兩個指標對大誤差的懲罰方式不同：R² 建立在平方誤差上，少數幾筆很大的殘差會嚴重拉低它，MAE 則是線性計入</div><div class="quiz-opt" data-correct="false" data-fb="會扣參數量的是調整後 R²、AIC、BIC 那一類。測試集上的 R² = 1 − RSS/TSS 完全沒有參數項，它是在&lt;strong&gt;測試&lt;/strong&gt;資料上算的，本來就不需要為複雜度罰款。" onclick="quizCheck('qEx4', this)"><span class="opt-letter">(B)</span> 因為 R² 有考慮參數量而 MAE 沒有，所以參數多的模型 R² 會被扣分</div><div class="quiz-opt" data-correct="false" data-fb="兩個指標都在衡量「預測準不準」，但&lt;strong&gt;加權方式不同就可能給出不同名次&lt;/strong&gt;，這是完全正常的。這也是為什麼報告結果時該同時給幾個指標，並一併交代各指標的結果。" onclick="quizCheck('qEx4', this)"><span class="opt-letter">(C)</span> 一定是其中一個數字算錯了，兩個指標衡量的是同一件事所以名次必須一致</div></div>
+  <div class="quiz-options" id="qEx4Options"><div class="quiz-opt" data-correct="true" data-fb="對。一筆殘差 100 對 MAE 的貢獻是另一筆殘差 50 的兩倍，對平方誤差的貢獻卻是四倍。因此多數點準、少數點誤差很大的模型，可能得到較低的 MAE，測試 R² 卻也較低。" onclick="quizCheck('qEx4', this)"><span class="opt-letter">(A)</span> 兩個指標對大誤差的懲罰方式不同：R² 建立在平方誤差上，少數幾筆很大的殘差會嚴重拉低它，MAE 則是線性計入</div><div class="quiz-opt" data-correct="false" data-fb="會扣參數量的是調整後 R²、AIC、BIC 那一類。測試集上的 R² = 1 − RSS/TSS 完全沒有參數項，它是在&lt;strong&gt;測試&lt;/strong&gt;資料上算的，本來就不需要為複雜度罰款。" onclick="quizCheck('qEx4', this)"><span class="opt-letter">(B)</span> 因為 R² 有考慮參數量而 MAE 沒有，所以參數多的模型 R² 會被扣分</div><div class="quiz-opt" data-correct="false" data-fb="兩個指標都在衡量「預測準不準」，但&lt;strong&gt;加權方式不同就可能給出不同名次&lt;/strong&gt;，這是完全正常的。這也是為什麼報告結果時該同時給幾個指標，並一併交代各指標的結果。" onclick="quizCheck('qEx4', this)"><span class="opt-letter">(C)</span> 一定是其中一個數字算錯了，兩個指標衡量的是同一件事所以名次必須一致</div></div>
   <div class="quiz-feedback" id="qEx4Feedback"></div>
 </div></div></details>
 </section>
 <section id="multi">
 <!-- GEN:BEGIN sec:multi -->
-  <div class="section-number">PART 02 · 多層與 MNIST</div>
-  <h2>多層網路與分類輸出 <span class="sec-badge"><a href="#w11-source-islp">教科書 · 第 10.2 節</a></span><span class="sec-badge"><a href="#w11-source-esl">進階參考 · 第 11.4–11.6 節</a></span></h2>
+  <div class="section-number">PART 02 · 多層、MNIST 與損失</div>
+  <h2>從 logits 得到機率，再用交叉熵擬合 <span class="sec-badge">講義 10 · MNIST 與擬合</span><span class="sec-badge"><a href="#w11-source-islp">教科書 · 第 10.2 節</a></span><span class="sec-badge"><a href="#w11-source-esl">進階參考 · 第 11.4–11.6 節</a></span></h2>
 <!-- GEN:END sec:multi -->
 
   <p>多加一層之後，第二層接收第一層的輸出 A^(1)，由它繼續計算。
@@ -999,28 +988,47 @@ Estimated Total Size (MB): 0.09
     A^{(2)}_\ell = g\!\left(w^{(2)}_{\ell 0}
       + \sum_k w^{(2)}_{\ell k} A^{(1)}_k\right)$$
 
-  <p>MNIST 是十類別的問題，所以輸出層要輸出十個數字再轉成機率。用的是
-  <strong>softmax</strong>：</p>
+  <p>在 MNIST，輸出層把第二層的激發值組合成十個未正規化的分數（logits）：
+  $z_m=\beta_m+\sum_\ell \beta_{m\ell}A^{(2)}_\ell$，$m=0,\ldots,9$。</p>
 
-  $$f_m(X) = \Pr(Y = m \mid X)
-    = \frac{e^{Z_m}}{\sum_{\ell=0}^{9} e^{Z_\ell}} \tag{10.13}$$
 
-  <p>損失函數則是負的多項式對數概似，也就是<strong>交叉熵</strong>：</p>
+<h3>概似是誰的機率？</h3>
+<p>以二元分類為例，網路對固定的輸入 $x_i$ 給出
+$p_i=P_\theta(Y_i=1\mid X_i=x_i)$。已觀察到的 $y_i$ 是 1 時，模型給它的機率是 $p_i$；
+$y_i$ 是 0 時，機率是 $1-p_i$。把資料固定、把 $\theta$ 當變數，這就是觀察到這些標籤的條件概似。</p>
+$$L(\theta)=\prod_{i=1}^n p_i^{y_i}(1-p_i)^{1-y_i},\qquad
+-\log L(\theta)=-\sum_i[y_i\log p_i+(1-y_i)\log(1-p_i)].$$
+<p>上式的乘積假設給定各筆輸入後的反應條件獨立。最小化負對數概似，會提高模型給真實標籤的機率。
+連續反應若假設獨立、等變異的常態誤差，最大化概似等同最小化平方誤差。</p>
+<p>MNIST 有十類，令 $y_{im}=1$ 表示第 $i$ 筆屬於第 $m$ 類，其他九格是 0。
+softmax 把十個分數 $z_{im}$ 轉成機率 $p_{im}$。一筆資料的交叉熵只取真實類別那一項，
+整批損失則將每筆相加或取平均。</p>
+$$p_{im}=\frac{e^{z_{im}}}{\sum_{r=0}^9 e^{z_{ir}}},\qquad
+\ell_i=-\sum_{m=0}^9y_{im}\log p_{im}=-\log p_{i,y_i}.$$
+<p>最後一項用 $y_i$ 表示類別索引。對 one-hot 標籤，
+$\partial\ell_i/\partial z_{im}=p_{im}-y_{im}$。這個簡化讓更新方向容易解讀。
+採用交叉熵的統計理由來自分類概似，也能區分兩個同樣猜錯、信心卻不同的預測。
+實作時可將 logits 直接交給 PyTorch 的 <code>CrossEntropyLoss</code>。</p>
+<details class="qa-item proof" id="w11proof-likelihood"><summary>證明：從對數勝算推導 softmax 和交叉熵</summary>
+<div class="qa-a">
+<p>選第 0 類作基準，令 $\log(p_m/p_0)=z_m-z_0$。取指數後得 $p_m=p_0e^{z_m-z_0}$。
+再用 $\sum_m p_m=1$ 整理，就得到 $p_m=e^{z_m}/\sum_r e^{z_r}$。
+因此 logits 一起加同一個常數時，機率保持相同。只有兩類時，
+$p_1=1/(1+e^{-(z_1-z_0)})$，也就是差值的 sigmoid。</p>
+<p>給定 $x_i$，類別標籤的機率可以寫成 $\prod_m p_{im}^{y_{im}}$。
+在條件獨立假設下，將各筆相乘後取負對數，便得到 $-\sum_i\sum_m y_{im}\log p_{im}$。
+這也是以 one-hot 分布為目標、模型機率為預測分布的交叉熵。</p>
+<p>對分數微分的結果見<a href="#w11proof-softmax-gradient">softmax 交叉熵的輸出梯度</a>。
+交叉熵在真實類別機率很低時代價大，但各參數的梯度還要經過網路的連鎖律。</p>
+</div></details>
+<p class="source-note"><a href="https://dafriedman97.github.io/mlbook/content/c7/concept.html">神經網路的分類概似</a></p>
 
-  $$-\sum_{i=1}^{n} \sum_{m=0}^{9} y_{im} \log f_m(x_i) \tag{10.14}$$
-
-<div class="info-box">
-  <span class="info-label">softmax 是過度參數化的</span>
-  把每個 Z_m 同時加上一個常數 c，分子分母各多一個 e^c，
-  約掉之後機率完全不變（這正是習題 2a）。所以 softmax 的解不唯一。
-  但實務上不成問題：正則化與 SGD 會把解限制在一個特定的地方。
-  同樣的事在第 4 章的多元邏輯斯迴歸也發生過，那裡的處理方式是挑一個類別當基準。
-</div>
 
   <p>參數量是這一節的重點。MNIST 的輸入是 28×28 = 784 個畫素，
   ISLP 用的架構是 784 → 256 → 128 → 10。光第一層就有 784×256 + 256 = 200,960 個參數，
-  三層加起來 <strong>235,146</strong> 個。對照組多元邏輯斯迴歸只需要 785×9 = 7,065 個，
-  差了 33 倍。</p>
+  三層加起來 <strong>235,146</strong> 個。多元邏輯斯迴歸若選一個基準類別，
+  只需估計 785×9 = 7,065 個自由係數。Lab 的 <code>nn.Linear(784, 10)</code>
+  則存了十組係數，允許 softmax 的共同平移。</p>
 
 <details class="qa-item reading-detail" id="w11detail-parameters"><summary>延伸計算：網路參數量與 softmax 性質</summary>
 <div class="detail-body"><div class="viz-layout" data-provenance="book-redraw" data-source-note="依 ISLP §10.2 的 MNIST 784–256–128–10 架構計算參數量。">
@@ -1035,15 +1043,15 @@ Estimated Total Size (MB): 0.09
   <div class="side-panel">
     <div class="info-card">
       <div class="ic-title">怎麼玩</div>
-      拖滑桿改每一層的寬度，右邊即時算出參數量。<strong>參數幾乎都集中在第一層</strong>，因為 784 這個輸入維度最大。把第一層從 256 降到 64，總參數量會減少四分之三，但測試準確率通常掉不了多少。這就是 CNN 想解決的浪費。
+      拖滑桿改每一層的寬度，右邊即時算出參數量。<strong>參數幾乎都集中在第一層</strong>，因為 784 這個輸入維度最大。把第一層從 256 降到 64，總參數量約少四分之三。這裡只計算參數，準確率需要訓練和評估。
     </div>
     <div class="info-card">
       <div class="ic-title">參數量</div>
-      <div class="ic-row"><span class="ic-label">第 1 層 784 → h₁</span><span class="ic-value" id="w11paramL1">—</span></div><div class="ic-row"><span class="ic-label">第 2 層 h₁ → h₂</span><span class="ic-value" id="w11paramL2">—</span></div><div class="ic-row"><span class="ic-label">輸出層 h₂ → 10</span><span class="ic-value" id="w11paramL3">—</span></div><div class="ic-row"><span class="ic-label">合計</span><span class="ic-value" id="w11paramTot">—</span></div><div class="ic-row"><span class="ic-label">對照：多元邏輯斯 785×9</span><span class="ic-value" id="w11paramMlr">7,065</span></div><div class="ic-row"><span class="ic-label">是它的幾倍</span><span class="ic-value" id="w11paramRatio">—</span></div>
+      <div class="ic-row"><span class="ic-label">第 1 層 784 → h₁</span><span class="ic-value" id="w11paramL1">—</span></div><div class="ic-row"><span class="ic-label">第 2 層 h₁ → h₂</span><span class="ic-value" id="w11paramL2">—</span></div><div class="ic-row"><span class="ic-label">輸出層 h₂ → 10</span><span class="ic-value" id="w11paramL3">—</span></div><div class="ic-row"><span class="ic-label">合計</span><span class="ic-value" id="w11paramTot">—</span></div><div class="ic-row"><span class="ic-label">對照：基準類別參數化 785×9</span><span class="ic-value" id="w11paramMlr">7,065</span></div><div class="ic-row"><span class="ic-label">是它的幾倍</span><span class="ic-value" id="w11paramRatio">—</span></div>
     </div>
     <div class="info-card">
       <div class="ic-title">怎麼算</div>
-      一層從 a 個單元接到 b 個單元，權重 a×b 個、偏置 b 個，共 <strong>(a+1)×b</strong> 個。習題 1(d) 與 4(b) 考的就是這個，差別只在 CNN 的權重是共享的。
+      一層從 a 個單元接到 b 個單元，權重 a×b 個、偏置 b 個，共 <strong>(a+1)×b</strong> 個。卷積層則要將每個局部視窗的權重共享及通道數算進去。
     </div>
   </div>
 </div><div class="quiz-box">
@@ -1060,7 +1068,7 @@ Estimated Total Size (MB): 0.09
 <div class="quiz-box">
   <div class="quiz-label">EXERCISE 2 · ISLP 10.10 第 2 題（a）</div>
   <p>softmax 的定義是 f_m(X) = e^{{Z_m}} / Σ_ℓ e^{{Z_ℓ}}。把每一個 Z_ℓ 都加上同一個常數 c，機率會怎麼變？</p>
-  <div class="quiz-options" id="qEx2Options"><div class="quiz-opt" data-correct="false" data-fb="只有分子乘上 e^c 的話確實會這樣，但&lt;strong&gt;分母也一起乘了&lt;/strong&gt;——分母是所有 e^{{Z_ℓ}} 的和，每一項都多了 e^c。加總永遠是 1 是 softmax 的定義保證的。" onclick="quizCheck('qEx2', this)"><span class="opt-letter">(A)</span> 每個機率都乘上 e^c，所以加總不再是 1</div><div class="quiz-opt" data-correct="false" data-fb="「加常數」跟「壓縮」是兩回事。若要讓機率更接近平均，可以把所有 Z_ℓ 同時&lt;strong&gt;除以&lt;/strong&gt;一個大於 1 的數（那就是溫度縮放），這個變換是乘法；前面的共同平移是加法。" onclick="quizCheck('qEx2', this)"><span class="opt-letter">(B)</span> 機率會變得更平均，因為指數函數把大的值壓縮了</div><div class="quiz-opt" data-correct="true" data-fb="對。分子變成 e^(Z_m + c) = e^c·e^(Z_m)，分母變成 e^c·Σ e^(Z_ℓ)，e^c 上下消掉。這說明 softmax 是&lt;strong&gt;過度參數化&lt;/strong&gt;的——有一整族參數給出完全一樣的預測。實務上靠正則化與 SGD 把解釘在一個地方；第 4 章的多元邏輯斯迴歸則是挑一個類別當基準來解決。" onclick="quizCheck('qEx2', this)"><span class="opt-letter">(C)</span> 完全不變，因為分子分母各多出一個 e^c，約掉了</div></div>
+  <div class="quiz-options" id="qEx2Options"><div class="quiz-opt" data-correct="false" data-fb="只有分子乘上 e^c 的話確實會這樣，但&lt;strong&gt;分母也一起乘了&lt;/strong&gt;——分母是所有 e^{{Z_ℓ}} 的和，每一項都多了 e^c。加總永遠是 1 是 softmax 的定義保證的。" onclick="quizCheck('qEx2', this)"><span class="opt-letter">(A)</span> 每個機率都乘上 e^c，所以加總不再是 1</div><div class="quiz-opt" data-correct="false" data-fb="「加常數」跟「壓縮」是兩回事。若要讓機率更接近平均，可以把所有 Z_ℓ 同時&lt;strong&gt;除以&lt;/strong&gt;一個大於 1 的數（那就是溫度縮放），這個變換是乘法；前面的共同平移是加法。" onclick="quizCheck('qEx2', this)"><span class="opt-letter">(B)</span> 機率會變得更平均，因為指數函數把大的值壓縮了</div><div class="quiz-opt" data-correct="true" data-fb="對。分子變成 e^(Z_m + c) = e^c·e^(Z_m)，分母變成 e^c·Σ e^(Z_ℓ)，e^c 上下消掉，所以有一整族分數給出完全相同的預測。第 4 章的多元邏輯斯迴歸指定基準類別，使分數改寫成相對於基準的差。若保留所有類別係數，也可以用涵蓋共同平移方向的 L₂ 懲罰選一種表示。" onclick="quizCheck('qEx2', this)"><span class="opt-letter">(C)</span> 完全不變，因為分子分母各多出一個 e^c，約掉了</div></div>
   <div class="quiz-feedback" id="qEx2Feedback"></div>
 </div></div></details>
 
@@ -1120,7 +1128,7 @@ Forward/backward pass size (MB): 0.81
 Params size (MB): 0.94
 Estimated Total Size (MB): 2.55
 ===================================================================================================================</pre></div>
-  <p class="dx-note">兩層的 dropout 比例不一樣（0.4 與 0.3）：靠近輸入的層通常丟得多一點。<code>nn.Flatten()</code> 把 28×28 攤成 784 的向量，<strong>這個動作把畫素的空間關係整個丟掉了</strong>，下一節的卷積網路就是為了把它找回來。</p>
+  <p class="dx-note">這個模型把兩個隱藏層的 dropout 比例設為 0.4 與 0.3。<code>nn.Flatten()</code> 將 28×28 影像按固定順序攤成 784 個值，仍能還原畫素位置。接續的全連接層沒有像<a href="#cnn">卷積層</a>那樣，直接使用二維局部視窗與跨位置的權重共享。</p>
   <span class="dx-src" data-lab-ch="10" data-lab-cells="77,83">來源：<a href="https://github.com/intro-stat-learning/ISLP_labs/blob/main/Ch10-deeplearning-lab.ipynb" target="_blank" rel="noopener"><code>Ch10-deeplearning-lab.ipynb</code></a></span>
 </div>
 
@@ -1137,7 +1145,7 @@ Estimated Total Size (MB): 2.55
         test_loss           0.15120187401771545
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 [{&#x27;test_loss&#x27;: 0.15120187401771545, &#x27;test_accuracy&#x27;: 0.9620000123977661}]</pre></div>
-  <p class="dx-note"><code>test_accuracy</code> = <strong>0.9620</strong>，錯誤率 3.8%。課本 Table 10.1 報的是 1.8%（dropout 版），差別在訓練得比較久。</p>
+  <p class="dx-note"><code>test_accuracy</code> = <strong>0.9620</strong>，錯誤率 3.8%。ISLP 表 10.1 的 dropout 網路為 1.8%。課本提到模型經過多次試調，請區分這兩組結果。</p>
   <span class="dx-src" data-lab-ch="10" data-lab-cells="92">來源：<a href="https://github.com/intro-stat-learning/ISLP_labs/blob/main/Ch10-deeplearning-lab.ipynb" target="_blank" rel="noopener"><code>Ch10-deeplearning-lab.ipynb</code></a></span>
 </div>
 
@@ -1173,24 +1181,391 @@ Estimated Total Size (MB): 2.55
 
 </div></details>
 </section>
-<section id="cnn">
-<!-- GEN:BEGIN sec:cnn -->
-  <div class="section-number">PART 03 · 卷積神經網路</div>
-  <h2>把「哪裡」的資訊丟掉一部分：卷積與池化 <span class="sec-badge"><a href="#w11-source-islp">教科書 · 第 10.3 節</a></span></h2>
-<!-- GEN:END sec:cnn -->
+<section id="fitting">
+<!-- GEN:BEGIN sec:fitting -->
+  <div class="section-number">PART 03 · 梯度下降與反向傳播</div>
+  <h2>從梯度方向到參數更新 <span class="sec-badge">講義 10 · 最佳化</span><span class="sec-badge"><a href="#w11-source-islp">教科書 · 第 10.7 節</a></span><span class="sec-badge"><a href="#w11-source-esl">進階參考 · 第 11.4 節</a></span></h2>
+<!-- GEN:END sec:fitting -->
 
-  <p>上一節把 28×28 攤平成 784 的那一刻，「這兩個畫素相鄰」的資訊就沒了。
-  對影像來說這很浪費：一隻貓的耳朵出現在左上角還是右下角，都應該算是耳朵。
-  卷積網路把這個先驗直接寫進架構，做法有兩個。</p>
+
+<p>訓練時，先依輸入算預測和損失，再算每個參數微調時會讓損失改變多少。
+以單筆平方誤差為例，$R_i(\theta)=\tfrac12(y_i-f_\theta(x_i))^2$，
+整體平均損失 $R=\tfrac1n\sum_iR_i$ 的梯度就是各筆梯度的平均。</p>
+$$\theta^{(t+1)}=\theta^{(t)}-\eta_t\nabla R(\theta^{(t)}).$$
+<p>梯度的第 $j$ 個分量是 $\partial R/\partial\theta_j$。
+各分量都在同一組舊參數上計算，算完才一併更新；若一邊算一邊改，後面的偏微分便會用到不同的參數位置。
+反向傳播沿計算圖反向套連鎖律，重用中間量。最佳化器再把這些梯度變成更新量。
+在可微處且梯度非零時，負梯度是局部下降方向，學習率過大仍可能讓下一步的損失變高。</p>
+<h3>從等高線看特徵尺度</h3>
+<p>講義先用一維圖示範步長太大，再並排畫兩張等高線。較左的那張等高線橫向寬、縱向窄，
+表示縱軸 $\theta_2$ 方向的曲率較大。若 $R=\tfrac12\lVert y-X\theta\rVert^2$，
+固定其他參數時，沿第 $j$ 軸的曲率是 $\sum_i x_{ij}^2$。
+在線性模型且特徵已中心化的條件下，這才可回推第二個特徵的尺度較大。
+標準化可以改善尺度落差，特徵高度相關時等高線仍可能狹長。</p>
+<h3>整批、單筆與小批次</h3>
+<p>整批梯度每次用完整資料，單筆隨機梯度每次用一筆，小批次梯度下降每次用幾筆。
+如果從固定訓練集均勻抽出一批，並把當下 $\theta$ 視為固定，這批梯度的期望等於完整資料梯度；
+這個抽樣結論不要求原始資料是獨立同分布（i.i.d.）。
+每輪洗牌後依次取用且不放回，是另一種常見安排。走到一輪中段時，下一批會受到先前抽到哪些資料影響。</p>
+<p>對時間序列，先按時間安排訓練、驗證和測試，建好保留先後順序的輸入視窗。
+可否打亂訓練視窗，要看模型是否跨批次延續狀態；視窗內順序和時間切分仍須遵守。
+MNIST 講義例子從 60,000 筆原訓練資料留 12,000 筆作驗證，48,000 筆作擬合，
+每批 128 筆，因此每輪（epoch）更新 $48{,}000/128=375$ 次。</p>
+<h3>學習率、Momentum、RMSProp 和 Adam</h3>
+<p>學習率決定更新步長。固定步長的軌跡容易比較，學習率排程則讓 $\eta_t$ 隨訓練進度變化。
+例如後段縮小步長，可減少在低損失區域來回跳動。Momentum（動量）
+用 $v_t=\beta v_{t-1}-\eta_t g_t$、$\theta_{t+1}=\theta_t+v_t$ 保留前幾步方向。
+$0\le\beta\lt1$ 是常用範圍，$\beta=0$ 退回 SGD，接近 1 時舊方向衰減較慢，但仍要和學習率一起調。</p>
+<div style="overflow-x:auto;"><table class="cmp-table" style="width:100%;font-size:.85rem;">
+  <thead><tr><th>方法</th><th>每一步如何用梯度</th></tr></thead>
+  <tbody><tr><td>SGD</td><td>直接用當前梯度，所有座標共用同一個學習率。</td></tr><tr><td>Momentum</td><td>累積有方向的歷史更新。同向時步伐容易累積，正負交替時會部分抵消。</td></tr><tr><td>RMSProp</td><td>以各座標的梯度平方移動平均調整步長。歷來梯度量級大的座標會縮小更新尺度。</td></tr><tr><td>Adam</td><td>同時追蹤梯度及梯度平方的移動平均，對起始值為 0 所造成的偏差做校正。</td></tr></tbody>
+</table></div><details class="qa-item reading-detail" id="w11detail-adaptive"><summary>比較 RMSProp 和 Adam 的更新式</summary>
+<div class="detail-body">
+<p>令 $g_t$ 為當前小批次梯度。RMSProp 的基本形式維護
+$s_t=\beta_2s_{t-1}+(1-\beta_2)g_t^2$，更新量為
+$-\eta_tg_t/(\sqrt{s_t}+\epsilon)$，運算逐座標進行。
+Adam 另維護 $m_t=\beta_1m_{t-1}+(1-\beta_1)g_t$，
+將 $m_t,s_t$ 分別除以 $1-\beta_1^t,1-\beta_2^t$ 得到 $\hat m_t,\hat s_t$，
+再用 $-\eta_t\hat m_t/(\sqrt{\hat s_t}+\epsilon)$ 更新。
+選擇哪一種時，用相同資料切分比較驗證表現與訓練成本。</p>
+</div></details>
+<p class="source-note"><a href="https://cs231n.github.io/optimization-2/#chain">Stanford CS231n 的反向傳播</a> <span aria-hidden="true">｜</span>
+<a href="https://distill.pub/2017/momentum/">Distill 的動量互動圖</a> <span aria-hidden="true">｜</span>
+<a href="https://speech.ee.ntu.edu.tw/~tlkagk/courses/ML2020/Optimization.pdf">臺大課程的最佳化講義</a> <span aria-hidden="true">｜</span>
+<a href="https://www.deepspeed.ai/tutorials/one-cycle/">One-cycle 學習率排程</a> <span aria-hidden="true">｜</span>
+<a href="https://www.deeplearning.ai/ai-notes/optimization/index.html">學習率與最佳化互動練習</a></p>
+
+
+<details class="qa-item reading-detail" id="w11detail-gd-experiment"><summary>數值實驗：起點與步長如何影響梯度下降</summary>
+<div class="detail-body"><div class="viz-layout" data-provenance="book-redraw" data-source-note="依 ISLP Ch.10 習題 6 的 R(β)=sinβ+β/10 即時計算。">
+  <div>
+    <div class="viz-panel">
+      <div class="chart-wrap tall"><canvas id="w11gdChart"></canvas>
+        <div class="chart-fallback"><div><b>圖表需要連網載入 Chart.js</b>。此圖的重點：同一個函數、同一個學習率，只是起點不同，梯度下降就會滑進不同的局部極小，這是非凸最佳化可能出現的結果。</div></div>
+      </div>
+      <div class="status-banner" id="w11gdStatus"><span class="status-icon">›</span><span class="status-text">拖滑桿改起點與學習率，按「開始」看軌跡。</span></div>
+      <div class="controls-bar"><div class="slider-row" style="flex:1 1 180px;margin-bottom:0;min-width:0;"><span class="slider-label" style="min-width:26px;">β⁰</span><input type="range" id="w11gdB0s" min="-6" max="6" step="0.1" value="2.3" oninput="w11gdSync()" onchange="w11gdSync()" style="min-width:0;flex:1 1 0;"><span class="slider-val" id="w11gdB0v" style="min-width:44px;">2.3</span></div><div class="slider-row" style="flex:1 1 180px;margin-bottom:0;min-width:0;"><span class="slider-label" style="min-width:22px;">ρ</span><input type="range" id="w11gdRhos" min="0.02" max="1.6" step="0.02" value="0.1" oninput="w11gdSync()" onchange="w11gdSync()" style="min-width:0;flex:1 1 0;"><span class="slider-val" id="w11gdRhov" style="min-width:44px;">0.10</span></div><button class="btn btn-play" onclick="w11gdRun()">▶ 開始</button><button class="btn btn-reset" onclick="w11gdReset()">重置</button></div>
+      <div class="viz-source"><span>講義／課本重繪</span></div>
+    </div>
+  </div>
+  <div class="side-panel">
+    <div class="info-card">
+      <div class="ic-title">怎麼玩 <span class="ic-badge">習題 6</span></div>
+      這是 ISLP 習題 6 的函數 R(β) = sin(β) + β/10。拖滑桿改起點 β⁰ 與學習率 ρ，看軌跡往哪裡收斂。<strong>β⁰ = 2.3 會滑到 β ≈ 4.61，β⁰ = 1.4 卻掉到 β ≈ −1.67</strong>——兩個不同的谷底，這正是 6(c) 與 6(d) 要你比較的事。提高學習率時，軌跡可能在極小點兩側交替靠近；振盪不等於發散。
+    </div>
+    <div class="info-card">
+      <div class="ic-title">這次的軌跡</div>
+      <div class="ic-row"><span class="ic-label">起點 β⁰</span><span class="ic-value" id="w11gdB0">2.30</span></div><div class="ic-row"><span class="ic-label">學習率 ρ</span><span class="ic-value" id="w11gdRho">0.10</span></div><div class="ic-row"><span class="ic-label">走了幾步</span><span class="ic-value" id="w11gdSteps">—</span></div><div class="ic-row"><span class="ic-label">收斂到 β ≈</span><span class="ic-value" id="w11gdEnd">—</span></div><div class="ic-row"><span class="ic-label">那裡的 R(β)</span><span class="ic-value" id="w11gdVal">—</span></div><div class="ic-row"><span class="ic-label">落在哪個極小點附近</span><span class="ic-value" id="w11gdGlobal">—</span></div>
+    </div>
+    <div class="info-card">
+      <div class="ic-title">更新規則</div>
+      每一步做 β ← β − ρ·R′(β)，其中 R′(β) = cos(β) + 1/10。導數為 0 的地方就是駐點。收斂需要步長與目標函數等條件；即使收斂到駐點，不保證是最低的那個。
+    </div>
+  </div>
+</div></div></details>
+
+<div class="quiz-box">
+  <div class="quiz-label">QUIZ · minibatch 的大小</div>
+  <p>把批次大小從 32 改成整個訓練集（也就是每一步都用全部資料算梯度），會發生什麼？</p>
+  <div class="quiz-options" id="qSgdOptions"><div class="quiz-opt" data-correct="false" data-fb="固定參數位置時，均勻抽批的梯度期望等於整批梯度。實際更新還會受到批次變動的影響。&lt;strong&gt;變異數也是演算法行為的一部分&lt;/strong&gt;——雜訊改變了它會走到哪裡去。而且批次 32 的一輪會更新多次，整批更新只有一次。" onclick="quizCheck('qSgd', this)"><span class="opt-letter">(A)</span> 完全一樣，因為梯度的期望值不變</div><div class="quiz-opt" data-correct="true" data-fb="對。梯度更準不等於學得更好：&lt;strong&gt;參數更新的次數大幅減少&lt;/strong&gt;，相同 epoch 數代表的更新次數不同，不能據此斷定哪一種一定較好。批次抽樣雜訊會改變軌跡：在某些條件下有助於最佳化或泛化，但不保證全批次的測試表現一定較差。" onclick="quizCheck('qSgd', this)"><span class="opt-letter">(B)</span> 一個 epoch 只更新一次，使用完整資料梯度並移除批次抽樣雜訊</div><div class="quiz-opt" data-correct="false" data-fb="整批要累積全資料的梯度，每個 epoch 的更新次數也不同。實際速度還要考量向量化、記憶體和硬體，不能只比批次數。" onclick="quizCheck('qSgd', this)"><span class="opt-letter">(C)</span> 會更快，因為少了每個批次的額外成本</div></div>
+  <div class="quiz-feedback" id="qSgdFeedback"></div>
+</div>
+
+<details class="qa-item reading-detail" id="w11detail-gradients"><summary>計算細節：從單隱藏層到多層網路的梯度</summary>
+<div class="detail-body"><h3>反向傳播：每一個參數要往哪裡更新？</h3>
+<p>先看一筆輸入 $x_i$、反應 $y_i$ 與一層隱藏層。令
+$z_{ik}=w_{k0}+\sum_jw_{kj}x_{ij}$、$a_{ik}=g(z_{ik})$，
+$f_i=\beta_0+\sum_k\beta_ka_{ik}$，單筆損失 $R_i=\tfrac12(f_i-y_i)^2$。
+以 $e_i=f_i-y_i$ 記錄預測誤差；在 g 可微處，四種梯度是：</p>
+$$\frac{\partial R_i}{\partial\beta_0}=e_i,\qquad
+\frac{\partial R_i}{\partial\beta_k}=e_i a_{ik},$$
+$$\frac{\partial R_i}{\partial w_{k0}}=e_i\beta_k g'(z_{ik}),\qquad
+\frac{\partial R_i}{\partial w_{kj}}=e_i\beta_k g'(z_{ik})x_{ij}.$$
+<p>每個參數收到的梯度，包含輸出誤差、沿途權重、激發函數導數與輸入。
+對完整資料的加總損失，將各筆梯度相加；若目標採平均損失，就再除以 n。
+所有梯度都用同一個更新前的參數版本計算，最後才一起做 $\theta\leftarrow\theta-\rho\nabla R$。</p>
+<details class="qa-item proof" id="w11proof-backprop"><summary>證明：單隱藏層的連鎖律</summary>
+<div class="qa-a">
+<p>輸出損失的導數為 $\partial R_i/\partial f_i=f_i-y_i=e_i$。
+沿著 $\beta_k\to f_i\to R_i$ 的路徑：</p>
+$$\frac{\partial R_i}{\partial\beta_k}=\frac{\partial R_i}{\partial f_i}\frac{\partial f_i}{\partial\beta_k}=e_ia_{ik}.$$
+<p>沿著 $w_{kj}\to z_{ik}\to a_{ik}\to f_i\to R_i$：</p>
+$$\frac{\partial R_i}{\partial w_{kj}}
+=\frac{\partial R_i}{\partial f_i}\frac{\partial f_i}{\partial a_{ik}}
+\frac{\partial a_{ik}}{\partial z_{ik}}\frac{\partial z_{ik}}{\partial w_{kj}}
+=e_i\beta_kg'(z_{ik})x_{ij}.$$
+<p>截距的最後一個導數為 1，因此移除相應輸入因子便得到截距梯度。
+計算時重用前向傳播儲存的 z、a 與輸出，不必對每個參數重新走完整個網路。</p>
+</div></details>
+<h3>多層網路沿同一規則往回算</h3>
+<p>令 $z^{(\ell)}=W^{(\ell)}a^{(\ell-1)}+b^{(\ell)}$、$a^{(\ell)}=g_\ell(z^{(\ell)})$，
+並定義 $\delta^{(\ell)}=\partial L/\partial z^{(\ell)}$。逐元素相乘記作 $\odot$，則：</p>
+$$\delta^{(\ell)}=(W^{(\ell+1)})^\top\delta^{(\ell+1)}\odot g_\ell'(z^{(\ell)}),$$
+$$\frac{\partial L}{\partial W^{(\ell)}}=\delta^{(\ell)}(a^{(\ell-1)})^\top,
+\qquad\frac{\partial L}{\partial b^{(\ell)}}=\delta^{(\ell)}.$$
+<p>以 softmax 機率 p 與 one-hot 類別 y 的交叉熵作輸出損失時，輸出層的 δ 就是 p−y。
+這也是為什麼擬合要保留原始 logits：例如 PyTorch 的 CrossEntropyLoss 已包含 log-softmax，不要先做一次 softmax 再當作 logits 傳入。</p>
+<details class="qa-item proof" id="w11proof-softmax-gradient"><summary>證明：softmax 交叉熵的輸出梯度</summary>
+<div class="qa-a">
+<p>$p_m=e^{z_m}/\sum_re^{z_r}$，因此 $\partial p_m/\partial z_k=p_m(\mathbf1_{m=k}-p_k)$。
+對 $L=-\sum_my_m\log p_m$ 微分，並使用 $\sum_my_m=1$：</p>
+$$\frac{\partial L}{\partial z_k}=-\sum_my_m(\mathbf1_{m=k}-p_k)=p_k-y_k.$$
+<p>隱藏層 δ 的公式則把每個後續單元的影響加總，再乘上本層的激發函數導數。</p>
+</div></details>
+<p class="source-note"><a href="https://docs.pytorch.org/docs/stable/generated/torch.nn.CrossEntropyLoss.html">PyTorch 的交叉熵輸入格式</a></p>
+<p>互動的 $R(\beta)=\sin\beta+\beta/10$ 在整條實數線上沒有下界。
+兩個谷底的比較只限圖上區間。實際神經網路可能還有鞍點或平坦區，迭代停止只表示符合當前停止條件。</p>
+</div></details>
+</section>
+<section id="regularization">
+<!-- GEN:BEGIN sec:regularization -->
+  <div class="section-number">PART 04 · 正則化與早停</div>
+  <h2>用驗證資料判斷何時該停 <span class="sec-badge">講義 10 · 正則化</span><span class="sec-badge"><a href="#w11-source-islp">教科書 · 第 10.7 節</a></span></h2>
+<!-- GEN:END sec:regularization -->
+
+<p>最小化訓練損失讓網路貼合已看過的資料。當訓練分數很好、驗證表現開始變差，
+可以檢查模型容量、資料切分和正則化，再用驗證資料決定改動是否有效。</p>
+<h3>權重懲罰與 dropout</h3>
+<p>$L_2$ 正則化將 $\lambda\sum_{j\in J}\theta_j^2$ 加到損失上，
+受懲罰座標的梯度多出 $2\lambda\theta_j$。$L_1$ 改用絕對值和，可促進稀疏。
+比較不同實作時，先確認損失是加總或平均，以及哪些參數屬於 $J$。</p>
+<p>Dropout 每次訓練前向傳播重新抽遮罩。設丟棄率為 $\phi$，
+保留時把該激發值除以 $1-\phi$，丟棄時設成 0。
+這是 inverted dropout，推論時停用遮罩，並維持原尺度。</p>
+$$\tilde a=\frac{Ma}{1-\phi},\qquad M\sim\mathrm{Bernoulli}(1-\phi),\qquad
+E[\tilde a\mid a]=a,\quad 0\le\phi\lt1.$$
+<p>講義的「靠輸出端一至三層」指輸出層之前的隱藏層，是可試的放置方式。
+常用於隱藏表示，最終類別機率照常計算。遮罩讓各批看見共享權重的不同子網路，
+降低它們總依賴同一組單元的傾向。推論的完整網路可近似這些子網路的集成效果；
+一個激發值的期望相等，不代表整個非線性網路的預測恰等於所有子網路的平均。
+若訓練和驗證都表現差，可以檢查丟棄率是否過高。</p>
+<details class="qa-item reading-detail" id="w11detail-dropout"><summary>兩種 dropout 縮放方式</summary>
+<div class="detail-body">
+<p>講義也列出原始做法：訓練時把被保留的值原樣傳下去，推論時將送往下一層的貢獻乘上
+$1-\phi$。兩種做法把尺度補償放在不同階段。PyTorch 的 <code>nn.Dropout</code>
+採用訓練時補償，呼叫 <code>model.eval()</code> 後便停止丟棄。兩種補償各自只套一次。</p>
+<p>Monte Carlo dropout 是另一種推論安排。它保留遮罩、對同一筆資料重複預測，
+用多次輸出近似預測分布。這項<a href="https://arxiv.org/abs/1506.02142">選讀方法</a>
+需要額外的前向計算，所得不確定性也要依任務檢查。</p>
+</div></details>
+<h3>早停要看哪一條曲線？</h3>
+<p>講義的 MNIST 訓練圖出自 ISLP 圖 10.18。兩幅橫軸都是 epoch，
+藍線是訓練集，橘線是驗證集。左幅量交叉熵，橘線後段回升。
+右幅量誤分類率，橘線後段大致持平，帶有小幅波動。</p>
+<p>對話的手算例子中，真實類別是 3，模型兩次都猜成 5。它給 3 的機率分別為 0.40 和 0.01，
+所以兩次誤分類都記 1，交叉熵卻分別是 $-\log(0.40)\approx0.9163$ 和 $-\log(0.01)\approx4.6052$。
+如果作業在意類別機率，依驗證交叉熵選模型；若目標明訂誤分類率，則依對應的驗證指標選擇。
+訓練時可保留該指標最好的 checkpoint，再按預設的等待輪數決定停下。
+官方 Hitters Lab 的 <code>ErrorTracker</code> 把測試集當作監看資料來記錄曲線，
+程式會跑滿設定的 50 輪。若要做早停，應另外保留驗證集來決定停止輪數。</p>
+<p class="source-note"><a href="https://www.jmlr.org/papers/v15/srivastava14a.html">Dropout 原論文</a> <span aria-hidden="true">｜</span>
+<a href="https://www.statlearning.com/">ISLP 第 10 章，圖 10.18</a></p>
+<div class="quiz-box">
+  <div class="quiz-label">交叉熵與分類錯誤</div>
+  <p>驗證集的預測類別幾乎沒變，交叉熵卻上升。哪個解釋合理？</p>
+  <div class="quiz-options" id="qValLossOptions"><div class="quiz-opt" data-correct="false" data-fb="錯誤率看最高機率的類別，交叉熵看真實類別的機率。兩者提供不同資訊。" onclick="quizCheck('qValLoss', this)"><span class="opt-letter">(A)</span> 交叉熵只看猜對幾筆，應和錯誤率一起變動。</div><div class="quiz-opt" data-correct="false" data-fb="選輪數是模型選擇的一部分，使用驗證集。測試集留給最後選定的模型。" onclick="quizCheck('qValLoss', this)"><span class="opt-letter">(B)</span> 應改用測試集每輪選出最好的模型。</div><div class="quiz-opt" data-correct="true" data-fb="對。交叉熵量的是模型給真實類別的機率。猜成同一個錯誤類別，代價仍可能變大。" onclick="quizCheck('qValLoss', this)"><span class="opt-letter">(C)</span> 一些猜錯的樣本，真實類別拿到的機率比以前低。</div></div>
+  <div class="quiz-feedback" id="qValLossFeedback"></div>
+</div>
+</section>
+<section id="stability">
+<!-- GEN:BEGIN sec:stability -->
+  <div class="section-number">PART 05 · 梯度與訓練穩定性</div>
+  <h2>梯度為何消失或爆炸，如何穩定訓練 <span class="sec-badge">講義 10 · 初始化與批次正規化</span></h2>
+<!-- GEN:END sec:stability -->
+
+<h3>梯度為什麼會消失或爆炸？</h3>
+<p>對 $u=f_4(f_3(f_2(f_1(x))))$ 用連鎖律反向微分時，會乘上一路經過的導數或 Jacobian。
+如果有效方向反覆被縮小，前面幾層收到的更新訊號就很弱；持續被放大時則可能出現巨大更新。
+講義把它比喻成訊息傳過很多站，數學上要檢查的是這串乘積的尺度。</p>
+<p>Sigmoid 的導數是 $\sigma(z)(1-\sigma(z))$，絕對值很大的 $z$ 對應接近 0 或 1 的輸出，導數趨近 0。
+若初始權重的變異數相對於輸入數太大，許多加權和容易落在這些飽和區。
+ReLU 在正半軸的導數為 1。若某一單元對所有目前的輸入都得到 $z\lt0$，從該單元算回來的資料梯度就是 0。
+上游表示改變時仍可能重新啟動；若輸入固定且沒有其他更新作用，它便會停在這個狀態。
+Leaky ReLU 在負半軸保留斜率，指數線性單元（ELU）則平滑地往負值飽和。</p>
+<h3>初始化控制的是整層的尺度</h3>
+<p>初始化會從一個分布抽取很多權重。若平均值是 0，標準差 $\sigma$ 決定權重通常離 0 多遠。
+輸入越多，越需要控制每個權重的變異數，讓加總後的量級合理。
+Xavier 初始化取 $\operatorname{Var}(W)=2/(n_{\rm in}+n_{\rm out})$，
+是在近似前提下平衡前向和反向尺度的選擇。ReLU 常搭配 He 初始化的 forward fan-in 版本，
+取 $\operatorname{Var}(W)=2/n_{\rm in}$。初始值只是起點，後續依資料更新。</p>
+<details class="qa-item proof" id="w11proof-initialization"><summary>證明：從加權和的變異數推導 Xavier 與 He 的尺度</summary>
+<div class="qa-a">
+<p>若偏置初始為 0，初始權重彼此獨立、均值為 0，且近似獨立於輸入，一個前激發值的二階動差為
+$E[z^2]=\sum_j E[w_j^2]E[x_j^2]$。若輸入的二階動差接近，前向保持尺度的條件約為
+$n_{\rm in}\operatorname{Var}(W)\approx1$。在激發函數近線性、反向梯度可近似同樣處理時，
+反向條件約為 $n_{\rm out}\operatorname{Var}(W)\approx1$。兩者 fan 不等時無法同時精確做到，
+所以 Xavier 用兩者的平均作分母。</p>
+<p>若 $z$ 關於 0 對稱，$E[\operatorname{ReLU}(z)^2]=E[z^2]/2$。
+這裡在比較二階動差。將前激發尺度加倍便得到 He 的 $2/n_{\rm in}$。
+若改從 $[-r,r]$ 均勻抽權重，變異數為 $r^2/3$，指定變異數 $v$ 時就取 $r=\sqrt{3v}$。</p>
+</div></details>
+<h3>批次正規化（Batch Normalization，BN）</h3>
+<p>訓練時，對每個特徵或通道用當前批次的平均 $\mu_B$ 和變異數 $v_B$ 中心化並縮放，
+再用可學的 $\gamma,\beta$ 決定傳給下一層的尺度與位置。卷積層的 BN 通常對每一通道，
+同時沿批次與空間位置計算統計量。</p>
+$$\mu_B=\frac1m\sum_{i=1}^m x_i,\quad
+v_B=\frac1m\sum_{i=1}^m(x_i-\mu_B)^2,\quad
+\hat x_i=\frac{x_i-\mu_B}{\sqrt{v_B+\epsilon}},\quad
+y_i=\gamma\hat x_i+\beta.$$
+<p>標準化後的批內平均為 0，變異數為 $v_B/(v_B+\epsilon)$。
+同一輸入換到另一批，$\mu_B,v_B$ 可能改變，訓練時的 $\hat x_i$ 也會跟著變。
+$\gamma,\beta$ 則跨批次共用，由反向傳播更新。
+一般推論採用訓練中累積的移動平均與變異數；這是另外兩組統計量。
+因此每個特徵有四個量，其中兩個是用梯度學習的參數。</p>
+<p>BN 在一些模型幫助訓練更穩定，也可能產生正則化效果。是否再用 dropout 或權重懲罰，
+以驗證結果判斷。若梯度爆炸，可用梯度裁剪限制更新前的梯度範數，
+再檢查學習率、初始化和模型深度。</p>
+<details class="qa-item reading-detail" id="w11detail-bn-eval"><summary>移動統計量、推論與 BN 融合</summary>
+<div class="detail-body">
+<p>以講義把「舊值的比重」記作 $\rho$ 的寫法，$\mu_{\rm run}\leftarrow\rho\mu_{\rm run}+(1-\rho)\mu_B$，
+變異數也會累積。PyTorch 的 <code>momentum</code> 剛好記新值比重，
+而且訓練的標準化採用 $1/m$ 版本，更新 running variance 的批次估計採用 $1/(m-1)$ 版本。</p>
+<p>預設推論下這些量固定。對緊接在仿射層或卷積層 $u=Wx+b$ 後的 BN，
+每個輸出通道令 $a=\gamma/\sqrt{v_{\rm run}+\epsilon}$，再用</p>
+$$\begin{aligned}W'&=\operatorname{diag}(a)W,\\b'&=a\odot(b-\mu_{\rm run})+\beta.\end{aligned}$$
+<p>把 $W',b'$ 代回會得到 $a\odot(Wx+b-\mu_{\rm run})+\beta$，與推論 BN 相同。
+卷積會逐一縮放輸出通道的濾波器。兩層之間若先經過非線性，或統計量仍隨批次而變，此式就不適用。</p>
+</div></details>
+<p class="source-note"><a href="https://proceedings.mlr.press/v9/glorot10a.html">Glorot 與 Bengio 的初始化</a> <span aria-hidden="true">｜</span>
+<a href="https://arxiv.org/abs/1502.01852">He 初始化</a> <span aria-hidden="true">｜</span>
+<a href="https://www.deeplearning.ai/ai-notes/initialization/index.html">初始化互動練習</a> <span aria-hidden="true">｜</span>
+<a href="https://proceedings.mlr.press/v37/ioffe15.html">BN 原論文</a> <span aria-hidden="true">｜</span>
+<a href="https://docs.pytorch.org/docs/stable/generated/torch.nn.BatchNorm1d.html">PyTorch 的 BN 統計量定義</a> <span aria-hidden="true">｜</span>
+<a href="https://nenadmarkus.com/p/fusing-batchnorm-and-conv/">摺疊 BN 與卷積的推導</a></p>
+<div class="quiz-box">
+  <div class="quiz-label">推論時的批次正規化</div>
+  <p>使用預設 BN 的已訓練模型進入推論模式。一般情況下，同一筆輸入的 BN 結果取決於什麼？</p>
+  <div class="quiz-options" id="qBnStatsOptions"><div class="quiz-opt" data-correct="false" data-fb="預設訓練模式才用當前批次的統計量。推論改用訓練時累積的量。" onclick="quizCheck('qBnStats', this)"><span class="opt-letter">(A)</span> 推論批次重新算的平均與變異數。</div><div class="quiz-opt" data-correct="false" data-fb="推論仍有中心化和縮放，只是使用固定統計量。" onclick="quizCheck('qBnStats', this)"><span class="opt-letter">(B)</span> 只用 γ、β，兩組統計量都省略。</div><div class="quiz-opt" data-correct="true" data-fb="對。使用固定統計量，因此旁邊同批放哪些樣本，通常不會改變這筆的 BN 結果。" onclick="quizCheck('qBnStats', this)"><span class="opt-letter">(C)</span> 該輸入、訓練時累積的平均與變異數，以及學到的 γ、β。</div></div>
+  <div class="quiz-feedback" id="qBnStatsFeedback"></div>
+</div>
+</section>
+<section id="doubledesc">
+<!-- GEN:BEGIN sec:doubledesc -->
+  <div class="section-number">PART 06 · 模型選擇與雙下降</div>
+  <h2>怎麼判斷深度學習是否值得用 <span class="sec-badge">講義 10 · 模型選擇與深度</span><span class="sec-badge"><a href="#w11-source-islp">教科書 · 第 10.6 節</a></span><span class="sec-badge"><a href="#w11-source-islp">教科書 · 第 10.8 節</a></span></h2>
+<!-- GEN:END sec:doubledesc -->
+
+<p>深度學習特別適合可以重複利用局部模式的輸入。例如影像有邊緣和紋理，文字有詞和上下文。
+多層網路可把共用的簡單模式逐層組合。單一隱藏層在適當的激發函數及足夠寬度下，
+可以在緊緻集合上逼近連續函數。對某些有組合結構的函數，多層表示用較少單元就能達到相近精度。
+這些是表達能力的結果，實際表現仍取決於資料、訓練和驗證。</p>
+<p>若是表格資料，先用線性模型或這門課已介紹的樹狀方法當基準。
+ISLP 的 Hitters 印刷表格中，線性迴歸、lasso 和神經網路的測試平均絕對誤差接近。
+可用同一個切分與指標衡量較複雜的模型帶來多少改善，再考量解釋與部署的需要。</p>
+<p>講義的彈性與可解釋性圖將不同方法放在兩個軸上。
+橫軸是模型能調整形狀的程度，縱軸是作者對解釋難易度的粗略安排。
+圖上的位置是概念示意，實際比較仍需看設定、評估資料和要回答的問題。</p>
+<p><strong>過度參數化</strong>描述的是容量和資料約束的關係。參數比樣本多是常用的線索，
+但要看模型是否能內插、哪一個解會被選中，以及訓練資料提供多少有效資訊。
+<strong>過度擬合</strong>是學到訓練資料的偶然細節，使未見資料的表現變差。
+訓練與驗證的落差是判斷線索。
+即使兩個模型都把訓練誤差壓到零，測試表現仍可能不同。ISLP 用樣條示範，
+插值臨界點附近的測試誤差可以先上升，再隨模型容量增加而下降。</p>
+<details class="qa-item reading-detail" id="w11detail-model-tuning"><summary>怎麼挑網路的寬度、深度與訓練設定？</summary>
+<div class="detail-body">
+<p>先選一個能正常訓練的基準網路，再用驗證曲線判斷瓶頸。
+若訓練損失始終很高，可先檢查輸出與損失是否配對、學習率是否合適，再比較改變寬度或深度。
+若訓練表現好、驗證表現停滯或變差，可以比較早停、正則化或較小的模型。
+每次用同一資料切分和評估指標，記下變動了哪些設定，測試集留到最後評估。</p>
+</div></details><details class="qa-item reading-detail" id="w11detail-double-descent"><summary>進階：內插、最小範數與雙下降</summary>
+<div class="detail-body">
+  <p>從第 2 章開始，這本書一直在講同一件事：測試誤差對模型彈性是 U 形的，
+  因此把訓練誤差壓到 0 後，仍需檢查泛化表現。§10.8 進一步討論雙下降現象。</p>
+
+  <p>設定很簡單，用的還是第 7 章的自然樣條，跟神經網路無關：
+  n = 20 筆資料來自 Y = sin(X) + ε，X 均勻分布在 [−5, 5]、ε 的標準差是 0.3。
+  然後擬合自由度 d 的自然樣條，讓 d 從 2 一路加到 100。</p>
+
+  <p>d = 20 時自由度等於樣本數，樣條剛好穿過每一個點，訓練誤差變成 0：
+  這就是<strong>內插門檻</strong>。d 再往上，最小平方解不再唯一（有無限多組係數都能穿過），
+  課本挑的是係數平方和最小的那一組，也就是<strong>最小範數解</strong>。</p>
+
+<div class="viz-layout" data-provenance="simulation" data-source-note="依 ISLP 圖 10.20／10.21 的設定以固定種子重新模擬；數值為本站計算。">
+  <div>
+    <div class="viz-panel">
+      <div class="chart-wrap tall"><canvas id="w11ddChart"></canvas>
+        <div class="chart-fallback"><div><b>圖表需要連網載入 Chart.js</b>。此圖的重點：測試誤差在 d = n = 20 附近衝到最高，然後隨著自由度繼續增加又降下來，這就是雙下降。訓練誤差則在 d = 20 之後一直是 0。</div></div>
+      </div>
+      <div class="status-banner" id="w11ddStatus"><span class="status-icon">›</span><span class="status-text">紅線是測試誤差、藍線是訓練誤差。注意 d = 20 那根尖峰。</span></div>
+      <div class="controls-bar"><button class="btn btn-toggle" onclick="w11ddShow(&quot;err&quot;)">誤差曲線</button><button class="btn btn-toggle" onclick="w11ddShow(&quot;fit&quot;)">看擬合曲線</button><label class="slider-label">面板 d</label><select id="w11ddSel" class="mono" onchange="w11ddShow(&quot;fit&quot;)"><option value="8">d = 8</option><option value="20" selected>d = 20</option><option value="42">d = 42</option><option value="80">d = 80</option></select></div>
+      <div class="viz-source"><span>模擬示意</span></div>
+    </div>
+  </div>
+  <div class="side-panel">
+    <div class="info-card">
+      <div class="ic-title">怎麼看這張圖 <span class="ic-badge">圖 10.20／10.21</span></div>
+      橫軸是自然樣條的自由度 d，縱軸是誤差（對數刻度）。<strong>藍線訓練誤差</strong>在 d = 20 之後貼著 0；<strong>紅線測試誤差</strong>先 U 形、在 d = 20 衝高、然後第二次下降。按「看擬合曲線」切換到課本圖 10.21 的四個面板。
+    </div>
+    <div class="info-card">
+      <div class="ic-title">幾個位置</div>
+      <div class="ic-row"><span class="ic-label">d = 8（U 形谷底）</span><span class="ic-value" id="w11dd8">—</span></div><div class="ic-row"><span class="ic-label">d = 19</span><span class="ic-value" id="w11dd19">—</span></div><div class="ic-row"><span class="ic-label">d = 20（內插門檻）</span><span class="ic-value" id="w11dd20">—</span></div><div class="ic-row"><span class="ic-label">d = 42</span><span class="ic-value" id="w11dd42">—</span></div><div class="ic-row"><span class="ic-label">d = 100</span><span class="ic-value" id="w11dd100">—</span></div><div class="ic-row"><span class="ic-label">訊噪比 Var(f)/σ²</span><span class="ic-value" id="w11ddSnr">—</span></div>
+    </div>
+    <div class="info-card">
+      <div class="ic-title">兩個要注意的地方</div>
+      d = 20 只有一種方式穿過 20 個點，而那一種很極端；d = 42 有無限多種，挑出的平滑解有較小的起伏。切到擬合曲線會看到 Σβ² <strong>在 d = 20 最大、之後反而變小</strong>。<br>在數值計算中，d ≥ 20 的訓練誤差接近 0（10⁻²⁸ 量級）。對數軸無法表示 0，因此藍線以 10⁻⁵ 為顯示下限。
+    </div>
+  </div>
+</div>
 
 <div class="info-box">
-  <span class="info-label">CNN 的兩個動作</span>
-  <strong>卷積層：</strong>拿一個小濾波器（例如 3×3）掃過整張圖，
-  每個位置算一次內積。同一個濾波器在所有位置<strong>共用同一組權重</strong>，
-  所以參數量跟影像大小無關，只跟濾波器大小有關。<br>
-  <strong>池化層：</strong>把相鄰一小塊（例如 2×2）濃縮成一個值，最大池化取最大者。
-  它降解析度，也讓結果對小幅平移不敏感：刻意丟掉一些「在哪裡」，換取「有沒有」的穩健。
+  <span class="info-label">雙下降沒有推翻偏差–變異取捨</span>
+  ISLP 提醒讀者：橫軸畫的是「基底函數的個數」，
+  而那並沒有正確反映內插模型實際的彈性。d = 42 的最小範數樣條，
+  變異其實比 d = 20 的樣條<strong>小</strong>，它只是用比較多的基底去表達一個比較平滑的函數。<br>
+  另外兩件要記住的事：<strong>這本書裡大多數方法不會出現雙下降</strong>
+  （正則化方法通常不內插資料）；而且在這個例子裡，
+  如果改用嶺迴歸擬合樣條並好好選懲罰項，測試誤差還會更低。
+  <strong>判斷模型大小時，仍需比較正則化與測試誤差。</strong>
 </div>
+
+  <p>這跟深度學習的關係在最後一段：訓練神經網路時我們常常用遠多於樣本數的參數，
+  而且真的能把訓練誤差壓到 0 還表現得不錯。ISLP 的解釋是
+  <strong>最佳化方法的隱含偏好也會影響最後選到的內插解</strong>。例如平方損失的線性模型從零初始化，採適當步長的梯度下降收斂時可得到最小歐氏範數解；一般神經網路的 SGD 不保證得到最小範數或最平滑解。
+  是否泛化良好仍要由資料、模型、正則化與獨立評估判斷。</p>
+
+  <p>順帶把 §10.6 的建議收在這裡。ISLP 對「該不該用深度學習」的答案是：
+  <strong>先跑簡單模型當基準，讓深度學習去證明自己值得。</strong>
+  Hitters 那個例子就是示範：三個模型表現相近時，選看得懂的那個。
+  CIFAR 的影像具有空間結構，適合發揮 CNN 的優勢；文字分類仍要實測詞袋的線性基準。
+  ISLP 圖 10.11 的 IMDB 比較中，lasso 邏輯斯迴歸與兩隱藏層網路的測試準確率就相近。</p>
+
+<div class="quiz-box">
+  <div class="quiz-label">QUIZ · 雙下降在說什麼</div>
+  <p>下面哪一句符合 ISLP §10.8 的說明？</p>
+  <div class="quiz-options" id="qDdOptions"><div class="quiz-opt" data-correct="true" data-fb="對。參數變多之後，&lt;strong&gt;有多個內插解可供選擇&lt;/strong&gt;，在這個樣條基底與資料設定下，最小範數選解呈現較平滑的曲線；滿秩的 d = n 系統只有唯一內插解。最小係數範數依賴基底，不是所有函數空間都保證最小曲率。" onclick="quizCheck('qDd', this)"><span class="opt-letter">(A)</span> 測試誤差的第二次下降，是因為 d > n 時我們挑了最小範數解，而它比 d = n 的唯一內插解平滑得多</div><div class="quiz-opt" data-correct="false" data-fb="ISLP 明確反駁了這個讀法。取捨仍然成立，只是橫軸那個「基底個數」沒有正確衡量彈性。而且課本自己說了，同一個例子改用嶺迴歸會得到&lt;strong&gt;更低&lt;/strong&gt;的測試誤差。增加模型大小仍有擬合與泛化的取捨。" onclick="quizCheck('qDd', this)"><span class="opt-letter">(B)</span> 偏差–變異取捨在深度學習裡不成立，模型愈大測試誤差就愈低</div><div class="quiz-opt" data-correct="false" data-fb="順序反了。d = 20 就已經把訓練誤差壓到 0，而那正是測試誤差最糟的地方。零訓練誤差是必要條件；要出現這裡的第二次下降，仍需選到夠平滑的內插解。" onclick="quizCheck('qDd', this)"><span class="opt-letter">(C)</span> 只要把訓練誤差壓到 0，測試誤差就會開始下降</div></div>
+  <div class="quiz-feedback" id="qDdFeedback"></div>
+</div>
+</div></details>
+</section>
+<section id="cnn">
+<!-- GEN:BEGIN sec:cnn -->
+  <div class="section-number">PART 07 · 卷積神經網路</div>
+  <h2>用同一組卷積權重辨識影像各處的模式 <span class="sec-badge">講義 10 · 影像與 CNN</span><span class="sec-badge"><a href="#w11-source-islp">教科書 · 第 10.3 節</a></span></h2>
+<!-- GEN:END sec:cnn -->
+
+
+<h3>從影像陣列算到特徵圖</h3>
+<p>一張影像可以表示成 $H\times W\times C_{\rm in}$ 的陣列，灰階的一個通道記一個亮度值，
+RGB 的三個通道分別記紅、綠、藍。影像分類預測整張圖的類別，物件偵測還要找出位置，
+語意分割則對每個畫素分配類別。同一種局部紋理可能出現在不同位置，所以 CNN 用相同的濾波器逐窗掃描。</p>
+<p>一個 $k_h\times k_w\times C_{\rm in}$ 濾波器在每個位置和視窗做內積，
+對所有輸入通道加總，再加一個偏置。一個濾波器產生一張特徵圖，
+$C_{\rm out}$ 個濾波器就產生 $C_{\rm out}$ 個輸出通道。
+一般深度學習套件的「卷積」是互相關，直接用權重與視窗相乘，不翻轉濾波器。</p>
+$$H_{\rm out}=\left\lfloor\frac{H+2P_h-k_h}{S_h}\right\rfloor+1,\qquad
+W_{\rm out}=\left\lfloor\frac{W+2P_w-k_w}{S_w}\right\rfloor+1.$$
+<p>上式假設兩側對稱補零、膨脹率為 1。$S$ 是每次移動的步長，$P$ 是單側補零數。
+步長為 1、奇數濾波器且 $P=(k-1)/2$ 時，該方向的尺寸不變。
+有偏置的參數量為 $(k_h k_w C_{\rm in}+1)C_{\rm out}$，與輸入影像的長寬無關。</p>
+<p>參數量小仍可能需要大量記憶體。每張影像的輸出包含
+$H_{\rm out}W_{\rm out}C_{\rm out}$ 個數值，訓練還要保留批次的中間結果供反向傳播使用。</p>
+<p>下方 8×8 互動用 3×3 濾波器，步長為 1、無補零，輸出為 6×6。
+濾波器先找出局部模式，池化再彙整附近的反應。最大池化偏重強反應，平均池化保留局部平均。
+步長大於 1 時可縮小特徵圖，代價是降低位置精度。小幅平移有時不改變最大值，但跨過池化視窗邊界就可能改變輸出。</p>
+<p class="source-note"><a href="https://cs231n.github.io/convolutional-networks/#conv">Stanford CS231n 卷積尺寸</a> <span aria-hidden="true">｜</span>
+<a href="https://setosa.io/ev/image-kernels/">互動操作影像卷積核</a> <span aria-hidden="true">｜</span>
+<a href="https://github.com/vdumoulin/conv_arithmetic">卷積步長與補零動畫</a></p>
+
 
 <div class="viz-layout" data-provenance="illustrative" data-source-note="8×8 自訂影像與標準 3×3 濾波器；只示範卷積、共享權重與池化。">
   <div>
@@ -1204,7 +1579,7 @@ Estimated Total Size (MB): 2.55
   <div class="side-panel">
     <div class="info-card">
       <div class="ic-title">怎麼玩</div>
-      直接拖「列／欄」選擇 3×3 濾波器目前對齊的位置。左邊框線標出輸入視窗，右邊同步標出對應的特徵圖格子與內積。換濾波器看看：<strong>垂直邊緣</strong>只對左右明暗交界有反應。
+      直接拖「列／欄」選擇 3×3 濾波器目前對齊的位置。左邊框線標出輸入視窗，右邊同步標出對應的特徵圖格子與內積。這個示意把偏置設為 0。換濾波器看看：<strong>垂直邊緣</strong>只對左右明暗交界有反應。
     </div>
     <div class="info-card">
       <div class="ic-title">目前這一步</div>
@@ -1217,10 +1592,26 @@ Estimated Total Size (MB): 2.55
   </div>
 </div>
 
+
+<h3>從局部模式組成高階特徵</h3>
+<p>連續堆疊卷積層會擴大有效連接範圍。若大小為 $k_\ell$ 的操作接在累積步長 $j_{\ell-1}$ 的特徵圖上，
+在該軸上，理論感受野的總長度增加 $(k_\ell-1)j_{\ell-1}$ 個原圖位置。
+池化加大後續位置之間在原圖的間距。ISLP 的 CIFAR-100 範例用卷積、非線性和池化逐步改變通道數及空間尺寸。</p>
+<details class="qa-item reading-detail" id="w11detail-cnn-regularizers"><summary>影像資料增強、Mixup 與標籤平滑</summary>
+<div class="detail-body">
+<p>保留標籤語意的翻轉、平移或裁切可增加訓練時看到的變化。Mixup 會用同一比例混合兩張影像及其標籤，
+$\tilde x=\lambda x_i+(1-\lambda)x_j$、$\tilde y=\lambda y_i+(1-\lambda)y_j$。
+模型學到的是混合後的軟標籤。標籤平滑只改目標機率，講義的十類例子給真實類別 0.91，
+其餘各 0.01，總和為 1。交叉熵仍可對這些分布計算。驗證與測試可用固定前處理，據實報告評估方式。</p>
+</div></details>
+<p class="source-note"><a href="https://distill.pub/2019/computing-receptive-fields/">逐層追蹤感受野</a> <span aria-hidden="true">｜</span>
+<a href="https://poloclub.github.io/cnn-explainer/">CNN Explainer</a></p>
+
+
 <div class="qa-box">
   <div class="qa-head">觀念釐清</div>
   <details class="qa-item"><summary>Q：池化為什麼要「丟掉資訊」？這樣有什麼好處？</summary>
-    <div class="qa-a"><p>丟掉的是位置的精度，留下的是「這個特徵存不存在」。對分類來說後者才是重點——你要判斷這是不是一隻貓，不需要知道耳朵精確在第 137 個畫素。</p><p>更實際的理由是它讓後面的層看得更廣。經過一次 2×2 池化，同樣一個 3×3 濾波器在原圖上涵蓋的範圍就變成兩倍。<strong>堆疊「卷積＋池化」等於一步步擴大視野</strong>：前面的層看邊緣與紋理，後面的層看得到整隻動物。官方 lab 的 <code>CIFARModel</code> 疊了四組，32×32 因此縮成 2×2。</p></div>
+    <div class="qa-a"><p>丟掉的是位置的精度，留下的是「這個特徵存不存在」。對分類來說後者才是重點——你要判斷這是不是一隻貓，不需要知道耳朵精確在第 137 個畫素。</p><p>例如直接對原圖做 2×2、步長 2 的池化，下一層的 3×3 視窗會覆蓋原圖的 6×6 區域。若池化前還有卷積，須把前層的感受野也算進去。官方 Lab 的 <code>CIFARModel</code> 做四次減半，32×32 因此縮成 2×2。</p></div>
   </details>
   <details class="qa-item"><summary>Q：資料擴增算正則化嗎？</summary>
     <div class="qa-a"><p>算，而且 ISLP §10.3.4 就是這樣定位它的。把訓練影像隨機翻轉、平移、縮放之後標籤不變，等於在告訴模型「這些變化不該影響答案」。這是一個很強的約束，跟嶺迴歸用懲罰項限制係數是同一種事，都在縮小模型能選的函數空間。</p><p>差別在於它是<strong>用資料表達</strong>的約束。好處是很容易加進任何模型；壞處是你得知道哪些變化是無害的（影像可以左右翻，手寫數字的 6 跟 9 就不能上下翻）。</p></div>
@@ -1286,7 +1677,7 @@ Estimated Total Size (MB): 2.55
         test_loss            2.45865797996521
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 [{&#x27;test_loss&#x27;: 2.45865797996521, &#x27;test_accuracy&#x27;: 0.4269999861717224}]</pre></div>
-  <p class="dx-note"><strong>0.4270</strong>。一百個類別的隨機猜測是 1%，所以 43% 其實不算差，但也遠稱不上好：CIFAR-100 每類只有 500 張訓練影像，這種規模對 CNN 太少了。下一張卡的做法才是資料不多時該走的路。</p>
+  <p class="dx-note">這份 Lab 的測試準確率是 <strong>0.4270</strong>。若在一百個類別中均勻亂猜，命中的期望是 1%。要判斷模型是否適合應用，可再與同一測試切分的其他模型比較。</p>
   <span class="dx-src" data-lab-ch="10" data-lab-cells="121">來源：<a href="https://github.com/intro-stat-learning/ISLP_labs/blob/main/Ch10-deeplearning-lab.ipynb" target="_blank" rel="noopener"><code>Ch10-deeplearning-lab.ipynb</code></a></span>
 </div>
 
@@ -1336,21 +1727,21 @@ Image: book_images/Sleeping_Cat.jpg
 0  Persian_cat  0.163070
 1        tabby  0.074143
 2    tiger_cat  0.042578</pre></div>
-  <p class="dx-note">這個模型在 ImageNet 上訓練過，完全沒看過這幾張照片。紅鶴 0.61、拉薩犬 0.26 都對；但第一張織巢鳥被猜成 jacamar（鶲䴕），而且最高機率只有 0.30。<strong>看機率不要只看排名</strong>——0.30 這種數字本身就在說「我不太確定」。</p>
+  <p class="dx-note">此處直接使用 ImageNet 上的預訓練分類器。紅鶴的最高類別機率為 0.61，拉薩犬為 0.26。第一張織巢鳥被分類成 jacamar，最高類別機率 0.30。輸出能用來比較模型在各類別上分配的機率，是否與實際正確率一致仍需另行檢驗。</p>
   <span class="dx-src" data-lab-ch="10" data-lab-cells="136,138">來源：<a href="https://github.com/intro-stat-learning/ISLP_labs/blob/main/Ch10-deeplearning-lab.ipynb" target="_blank" rel="noopener"><code>Ch10-deeplearning-lab.ipynb</code></a></span>
 </div>
 
 <div class="quiz-box">
   <div class="quiz-label">QUIZ · 卷積的參數量</div>
-  <p>輸入是 32×32 的灰階影像，一個卷積層有三個 5×5 濾波器、不做邊界填補。這一層要估幾個參數？</p>
-  <div class="quiz-options" id="qConvOptions"><div class="quiz-opt" data-correct="false" data-fb="這個數字計算的是&lt;strong&gt;單元&lt;/strong&gt;；&lt;strong&gt;參數&lt;/strong&gt;還需依共用權重計數。這 2,352 個單元全都由同樣的 78 個參數算出來，它們共享權重，只是對齊到影像的不同位置。這個區別是習題 4(c) 的重點。" onclick="quizCheck('qConv', this)"><span class="opt-letter">(A)</span> 2,352 個，因為輸出有 3 × 28 × 28 個隱藏單元</div><div class="quiz-opt" data-correct="false" data-fb="這是&lt;strong&gt;拿掉權重共享之後&lt;/strong&gt;的答案，也就是習題 4(d) 問的那個數字（2,352 × 1,024）。卷積層之所以叫「加了限制的全連接層」，就是因為它把這兩百多萬個權重綁成只有 78 個自由參數。" onclick="quizCheck('qConv', this)"><span class="opt-letter">(B)</span> 2,408,448 個，每個隱藏單元都要連到全部 1,024 個畫素</div><div class="quiz-opt" data-correct="true" data-fb="對。每個濾波器 25 個權重加 1 個偏置，三個就是 78。&lt;strong&gt;跟輸入影像多大完全無關&lt;/strong&gt;，這正是權重共享的意思。順帶算一下輸出：不填補時每張特徵圖是 (32−5+1)² = 28×28，三張共 2,352 個隱藏單元。" onclick="quizCheck('qConv', this)"><span class="opt-letter">(C)</span> 78 個：3 × (5×5 + 1)</div></div>
+  <p>輸入是 32×32 的灰階影像，一個卷積層有三個 5×5 濾波器，步長 1、不做邊界填補。這一層要估幾個參數？</p>
+  <div class="quiz-options" id="qConvOptions"><div class="quiz-opt" data-correct="false" data-fb="這個數字計算的是&lt;strong&gt;單元&lt;/strong&gt;；&lt;strong&gt;參數&lt;/strong&gt;還需依共用權重計數。這 2,352 個單元全都由同樣的 78 個參數算出來，它們共享權重，只是對齊到影像的不同位置。這個區別是習題 4(c) 的重點。" onclick="quizCheck('qConv', this)"><span class="opt-letter">(A)</span> 2,352 個，因為輸出有 3 × 28 × 28 個隱藏單元</div><div class="quiz-opt" data-correct="false" data-fb="這是同時拿掉局部連接與權重共享後，改為全連接層的不含偏置權重數（2,352 × 1,024）。原卷積層只連到各位置的局部視窗，且同一張特徵圖的所有位置共用一組權重與偏置。" onclick="quizCheck('qConv', this)"><span class="opt-letter">(B)</span> 2,408,448 個，每個隱藏單元都要連到全部 1,024 個畫素</div><div class="quiz-opt" data-correct="true" data-fb="對。每個濾波器 25 個權重加 1 個偏置，三個就是 78。&lt;strong&gt;跟輸入影像多大完全無關&lt;/strong&gt;，這正是權重共享的意思。順帶算一下輸出：不填補時每張特徵圖是 (32−5+1)² = 28×28，三張共 2,352 個隱藏單元。" onclick="quizCheck('qConv', this)"><span class="opt-letter">(C)</span> 78 個：3 × (5×5 + 1)</div></div>
   <div class="quiz-feedback" id="qConvFeedback"></div>
 </div>
 
 <div class="quiz-box">
   <div class="quiz-label">EXERCISE 3 · ISLP 10.10 第 4 題（b）（d）</div>
-  <p>輸入是 32×32 灰階影像，一個卷積層有三個 5×5 濾波器、不做邊界填補。「這一層的參數量」與「拿掉權重共享後的權重數」分別是多少？</p>
-  <div class="quiz-options" id="qEx3Options"><div class="quiz-opt" data-correct="false" data-fb="前半對、後半把題目讀反了。(d) 問的正是「&lt;strong&gt;如果沒有&lt;/strong&gt;那些限制」會有幾個權重，也就是把每條連線都放開來各自估。" onclick="quizCheck('qEx3', this)"><span class="opt-letter">(A)</span> 78 個與 78 個，因為權重共享不改變參數量</div><div class="quiz-opt" data-correct="false" data-fb="75 是漏了偏置（3 × 25）。2,352 則是隱藏&lt;strong&gt;單元&lt;/strong&gt;的個數，這個數字計算單元，每個單元還要各自連到 1,024 個畫素。" onclick="quizCheck('qEx3', this)"><span class="opt-letter">(B)</span> 75 個與 2,352 個</div><div class="quiz-opt" data-correct="true" data-fb="對。共享時是 3 × (5×5 + 1) = 78。拿掉共享的話，輸出有 3 × 28 × 28 = 2,352 個隱藏單元（32 − 5 + 1 = 28），每個都要連到全部 32 × 32 = 1,024 個畫素，得到 2,352 × 1,024 = &lt;strong&gt;2,408,448&lt;/strong&gt;。差了三萬倍。卷積層就是一個被綁得很緊的全連接層。" onclick="quizCheck('qEx3', this)"><span class="opt-letter">(C)</span> 78 個與 2,408,448 個</div></div>
+  <p>輸入是 32×32 灰階影像，一個卷積層有三個 5×5 濾波器，步長 1、不做邊界填補。這一層含偏置的參數量是多少？若保留輸出大小，同時移除局部連接與權重共享、改用全連接，不含偏置的權重數是多少？</p>
+  <div class="quiz-options" id="qEx3Options"><div class="quiz-opt" data-correct="false" data-fb="前半對、後半把題目讀反了。(d) 問的正是「&lt;strong&gt;如果沒有&lt;/strong&gt;那些限制」會有幾個權重，也就是把每條連線都放開來各自估。" onclick="quizCheck('qEx3', this)"><span class="opt-letter">(A)</span> 78 個與 78 個，因為權重共享不改變參數量</div><div class="quiz-opt" data-correct="true" data-fb="對。卷積層有 3 × (5×5 + 1) = 78 個參數。輸出有 3 × 28 × 28 = 2,352 個單元。改成全連接時，每個單元各自連到全部 1,024 個畫素，共有 2,352 × 1,024 = &lt;strong&gt;2,408,448&lt;/strong&gt; 個權重。若只移除權重共享、仍用 5×5 的局部視窗，則有 2,352 × 25 = 58,800 個權重。" onclick="quizCheck('qEx3', this)"><span class="opt-letter">(B)</span> 78 個與 2,408,448 個</div><div class="quiz-opt" data-correct="false" data-fb="75 是漏了偏置（3 × 25）。2,352 則是隱藏&lt;strong&gt;單元&lt;/strong&gt;的個數，這個數字計算單元，每個單元還要各自連到 1,024 個畫素。" onclick="quizCheck('qEx3', this)"><span class="opt-letter">(C)</span> 75 個與 2,352 個</div></div>
   <div class="quiz-feedback" id="qEx3Feedback"></div>
 </div></div></details><details class="qa-item reading-detail" id="w11detail-transfer"><summary>進一步應用：資料增強與移轉學習</summary>
 <div class="detail-body"><h3>資料增強與移轉學習</h3>
@@ -1366,8 +1757,8 @@ Image: book_images/Sleeping_Cat.jpg
 </section>
 <section id="rnn">
 <!-- GEN:BEGIN sec:rnn -->
-  <div class="section-number">PART 04 · 文件分類與 RNN</div>
-  <h2>文件分類中的詞袋表示與順序資訊 <span class="sec-badge"><a href="#w11-source-islp">教科書 · 第 10.4 節</a></span><span class="sec-badge"><a href="#w11-source-islp">教科書 · 第 10.5 節</a></span></h2>
+  <div class="section-number">PART 08 · 文件分類與 RNN</div>
+  <h2>從詞袋、詞嵌入到逐步更新的隱藏狀態 <span class="sec-badge">講義 10 · 序列與 RNN</span><span class="sec-badge"><a href="#w11-source-islp">教科書 · 第 10.4 節</a></span><span class="sec-badge"><a href="#w11-source-islp">教科書 · 第 10.5 節</a></span></h2>
 <!-- GEN:END sec:rnn -->
 
   <p>影像的結構是空間上的，文字與股價的結構是<strong>順序上的</strong>。
@@ -1375,9 +1766,17 @@ Image: book_images/Sleeping_Cat.jpg
   把每篇評論表示成「字典裡每個詞出現了沒有」的長向量，
   然後就當成普通的分類問題丟給 lasso 或神經網路。</p>
 
-  <p>詞袋完全丟掉詞序，所以「這部片一點都不好看」跟「這部片好看一點都不」是同一個向量。
-  詞袋在情感分類這種任務上仍可有良好表現，因為有沒有出現
-  <em>terrible</em> 這個詞，本身就是很強的訊號。</p>
+
+<h3>詞袋、詞嵌入與順序</h3>
+<p>詞袋把文件變成詞的出現指標或計數。ISLP 的 IMDB 詞袋以有無出現編碼。
+「狗追貓」和「貓追狗」若使用相同斷詞會有相同詞袋，但事件的主角不同。
+可用相鄰的片段（n-gram）保留部分局部順序，或用詞嵌入為每個詞取出一個向量，再按順序餵進模型。</p>
+<p>嵌入可以在自己的任務中一起學，也可以從預訓練的 Word2Vec、GloVe 等表示開始。
+它把詞的整數索引映射到一排可學的數字，而序列模型決定怎麼使用出現順序。
+ISLP 的 IMDB LSTM 例中，<code>nn.Embedding</code> 的輸出是一串 32 維向量。</p>
+<p class="source-note"><a href="https://developers.google.com/machine-learning/guides/text-classification/step-3">文字向量化與 n-gram</a> <span aria-hidden="true">｜</span>
+<a href="https://aclanthology.org/D14-1162/">GloVe 原論文</a></p>
+
 
 <details class="qa-item reading-detail" id="w11detail-bow"><summary>完整實作：詞袋網路</summary>
 <div class="detail-body"><div class="deck-extra">
@@ -1392,11 +1791,11 @@ Image: book_images/Sleeping_Cat.jpg
         test_loss            1.216800332069397
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 [{&#x27;test_loss&#x27;: 1.216800332069397, &#x27;test_accuracy&#x27;: 0.8450000286102295}]</pre></div>
-  <p class="dx-note"><strong>0.8450</strong>。這是詞袋能到的水準，沒有用到任何詞序資訊。</p>
+  <p class="dx-note"><strong>0.8450</strong>。此結果來自官方 Lab 的這次擬合，輸入只保留各詞是否出現。</p>
   <span class="dx-src" data-lab-ch="10" data-lab-cells="156">來源：<a href="https://github.com/intro-stat-learning/ISLP_labs/blob/main/Ch10-deeplearning-lab.ipynb" target="_blank" rel="noopener"><code>Ch10-deeplearning-lab.ipynb</code></a></span>
 </div></div></details>
 
-  <p>要把順序找回來，就要換成<strong>遞迴神經網路</strong>。
+  <p><strong>遞迴神經網路</strong>是使用詞序或時間順序的一種做法。
   它依序讀入 X₁, X₂, …, X_L，每讀一個就用<strong>同一組權重</strong>更新一個隱藏狀態：</p>
 
   $$A_\ell = g\!\left(W X_\ell + U A_{\ell-1} + b\right),
@@ -1415,10 +1814,25 @@ Image: book_images/Sleeping_Cat.jpg
   <tbody><tr><td>ℓ = 1</td><td>X₁</td><td>A₁ = g(WX₁ + UA₀ + b)</td><td>第一個詞的脈絡</td></tr><tr><td>ℓ = 2</td><td>X₂</td><td>A₂ = g(WX₂ + UA₁ + b)</td><td>X₁ 與 X₂ 的摘要</td></tr><tr><td>…</td><td>…</td><td>同一組 W、U、b</td><td>狀態沿序列傳遞</td></tr><tr><td>ℓ = L</td><td>X_L</td><td>A_L = g(WX_L + UA_{L−1} + b)</td><td>供最後輸出使用的序列摘要</td></tr></tbody>
 </table></div>
 
-<div class="info-box">
-  <span class="info-label">架構與模型表現</span>
-  這裡只解釋 ISLP §10.5 的 recurrence 結構；模型表現回到下面官方 lab 的 LSTM 與詞袋實跑結果比較。公式說明架構，lab 結果提供這次擬合的表現。
-</div>
+
+<h3>輸出的位置要配合任務</h3>
+<p>序列分類可只讀最後的狀態，例如給整篇影評一個分數。逐時標記需要每一個位置都有輸出。
+序列到序列（seq2seq）可由編碼器讀入來源，再由解碼器生成另一段序列，輸入與輸出長度可以不同。
+雙向 RNN 同時讀正向和反向上下文，適合整段輸入都已知的任務。預測未來或逐字生成時，只能讀當下可取得的資訊。</p>
+<p>展開時間後，循環權重會在反向傳播的多個步驟重複出現。
+長依賴因此更容易遇到梯度消失或爆炸。長短期記憶網路（LSTM）用門控選擇要保留、寫入和讀出的狀態；
+門控循環單元（GRU）也利用門控調節歷史資訊留下的比例。
+兩者以較直接的更新路徑幫助長距離資訊傳遞，能否學會仍需由任務驗證。</p>
+<details class="qa-item reading-detail" id="w11detail-rnn-stability"><summary>序列模型的正規化、裁剪與狀態</summary>
+<div class="detail-body">
+<p>梯度裁剪可控制爆炸時的更新幅度。層正規化（Layer Normalization）通常在單一樣本的單一步驟上，
+沿隱藏特徵調整尺度，因此不靠同批其他序列的長度或取值來估計統計量。
+若在循環連接用 dropout，一種做法是在同一序列的各時間點共用遮罩，減少狀態每一步都受到不同擾動的機會。
+一維卷積也可先從局部片段擷取序列特徵，依預測任務決定濾波器可以讀到哪些位置。</p>
+<p class="source-note"><a href="https://proceedings.neurips.cc/paper_files/paper/2016/file/076a0c97d09cf1a0ec3e19c7f2529f2b-Paper.pdf">循環網路 dropout 的一種做法</a></p>
+</div></details>
+<p class="source-note"><a href="https://distill.pub/2019/memorization-in-rnns/">用梯度圖觀察 RNN 的長短依賴</a></p>
+
 
   <details class="qa-item reading-detail" id="w11detail-lstm"><summary>完整實作：LSTM、NYSE 與模型表現比較</summary>
 <div class="detail-body"><h3 id="dx-lstm">官方 lab §10.9.6：LSTM 與時間序列</h3>
@@ -1446,7 +1860,7 @@ Image: book_images/Sleeping_Cat.jpg
         test_loss            0.849097490310669
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 [{&#x27;test_loss&#x27;: 0.849097490310669, &#x27;test_accuracy&#x27;: 0.8400400280952454}]</pre></div>
-  <p class="dx-note"><strong>0.8400</strong>——比詞袋的 0.8450 還<strong>低一點點</strong>。ISLP 的這個結果顯示：情感分類這個任務，詞序帶來的好處沒有想像中大。<code>nn.Embedding</code> 那一層把每個詞的整數編號映射成 32 維的稠密向量，是這類模型的標準第一步。</p>
+  <p class="dx-note">測試準確率是 <strong>0.8400</strong>，詞袋網路是 0.8450。這是兩個完整流程的一次比較，架構、訓練方式及超參數都可能影響差距。</p>
   <span class="dx-src" data-lab-ch="10" data-lab-cells="178,185">來源：<a href="https://github.com/intro-stat-learning/ISLP_labs/blob/main/Ch10-deeplearning-lab.ipynb" target="_blank" rel="noopener"><code>Ch10-deeplearning-lab.ipynb</code></a></span>
 </div>
 
@@ -1460,14 +1874,14 @@ Image: book_images/Sleeping_Cat.jpg
   <span class="line">M.fit(X_day[train], Y[train])</span>
   <span class="line">M.score(X_day[~train], Y[~train])</span></div>
   <div class="expected-out"><span class="eo-tag">預期輸出</span><pre>0.4595563133053273</pre></div>
-  <p class="dx-note">落後 5 期的線性自迴歸模型測試 R² 是 0.4129，加上星期幾這個因子之後變成 <strong>0.4596</strong>。對照組是 RNN 的 0.4150與非線性自迴歸的 0.4660。<strong>四個模型全部落在 0.41 到 0.47 之間</strong>。</p>
+  <p class="dx-note">落後 5 期的線性自迴歸模型測試 R² 是 0.4129，加上星期幾這個因子之後變成 <strong>0.4596</strong>。對照組是 RNN 的 0.4150與納入星期幾的非線性自迴歸 0.4660。<strong>四個模型全部落在 0.41 到 0.47 之間</strong>。</p>
   <span class="dx-src" data-lab-ch="10" data-lab-cells="196,200">來源：<a href="https://github.com/intro-stat-learning/ISLP_labs/blob/main/Ch10-deeplearning-lab.ipynb" target="_blank" rel="noopener"><code>Ch10-deeplearning-lab.ipynb</code></a></span>
 </div>
 
 <div class="quiz-box">
   <div class="quiz-label">QUIZ · 詞袋輸給 RNN 了嗎</div>
   <p>IMDB 上詞袋加兩層網路是 0.8450，LSTM 是 0.8400。下面哪一句最站得住腳？</p>
-  <div class="quiz-options" id="qSeqOptions"><div class="quiz-opt" data-correct="true" data-fb="對。情感分類很大程度上是關鍵詞偵測，&lt;em&gt;terrible&lt;/em&gt;、&lt;em&gt;masterpiece&lt;/em&gt; 出現與否就決定大半。ISLP 的立場一貫：&lt;strong&gt;先試簡單的，複雜模型要證明自己值得&lt;/strong&gt;。順帶一提，0.845 與 0.840 這種差距在 25,000 筆測試集上也接近雜訊。" onclick="quizCheck('qSeq', this)"><span class="opt-letter">(A)</span> 這個任務的訊號多半在「有沒有出現某些詞」，詞序能加的資訊有限，所以兩者打平不奇怪</div><div class="quiz-opt" data-correct="false" data-fb="一個任務與一次訓練不足以判斷整個架構的適用性。RNN 與其後繼者在機器翻譯、語音辨識上的優勢很清楚：那些任務的輸出本身就是序列，詞序是完成這些任務的必要資訊。" onclick="quizCheck('qSeq', this)"><span class="opt-letter">(B)</span> LSTM 比較差，代表遞迴架構不適合處理文字</div><div class="quiz-opt" data-correct="false" data-fb="沒有證據支持這個推測，而且它把問題想反了：訓練更久通常先過度擬合。要主張 LSTM 有潛力，該做的是畫學習曲線看驗證誤差還有沒有在降，再根據驗證結果判斷是否繼續訓練。" onclick="quizCheck('qSeq', this)"><span class="opt-letter">(C)</span> 因為 LSTM 只訓練了很少的 epoch，訓練久一點就會贏</div></div>
+  <div class="quiz-options" id="qSeqOptions"><div class="quiz-opt" data-correct="false" data-fb="一個任務與一次訓練不足以判斷整個架構的適用性。RNN 與其後繼者在機器翻譯、語音辨識上的優勢很清楚：那些任務的輸出本身就是序列，詞序是完成這些任務的必要資訊。" onclick="quizCheck('qSeq', this)"><span class="opt-letter">(A)</span> LSTM 比較差，代表遞迴架構不適合處理文字</div><div class="quiz-opt" data-correct="true" data-fb="對。兩個完整流程的一次比較無法估計詞序本身的效益。若要衡量差距，可對照相同測試資料上的逐筆預測，並檢查多次訓練的表現。" onclick="quizCheck('qSeq', this)"><span class="opt-letter">(B)</span> 這一次詞袋的測試準確率略高，可以把它當作比較基準。</div><div class="quiz-opt" data-correct="false" data-fb="多訓練幾輪可能改善或傷害驗證表現，這組測試數字本身無法決定何時停。要主張 LSTM 有潛力，該做的是畫學習曲線看驗證誤差還有沒有在降，再根據驗證結果判斷是否繼續訓練。" onclick="quizCheck('qSeq', this)"><span class="opt-letter">(C)</span> 因為 LSTM 只訓練了很少的 epoch，訓練久一點就會贏</div></div>
   <div class="quiz-feedback" id="qSeqFeedback"></div>
 </div>
 
@@ -1481,228 +1895,60 @@ v_{t-1}&amp;r_{t-1}&amp;z_{t-1}\end{bmatrix},\qquad Y_t=v_t.$$
 相鄰樣本會共用部分日期，不能當成互相獨立的抽樣，更不能隨機打亂後宣稱是在預測未來。</p>
 <p>RNN 依時間順序處理五個三維向量；線性自迴歸把同一批歷史量展平成 15 個欄位，連同截距擬合：</p>
 $$\hat v_t=\beta_0+\sum_{\ell=1}^L(\beta_{v\ell}v_{t-\ell}+\beta_{r\ell}r_{t-\ell}+\beta_{z\ell}z_{t-\ell}).$$
-<p>訓練日期早於評估日期，標準化與參數估計只使用訓練部分。
+<p>自行評估時，讓訓練日期早於驗證及測試日期，並只用訓練期估計標準化統計量。
+官方 Lab 示範先對整段 NYSE 資料標準化，並用測試資料監看曲線。這種安排適合讀程式流程，
+若要模擬真實預測，就要改用訓練期的統計量，並另外保留驗證期來選模型。</p>
+<p>
 逐日的一步預測可以使用已經實際觀察到的前一天測試期交易量；若要在同一天一次預測未來很多天，就不能偷用尚未觀察到的數值。
 星期幾可由日曆提前知道，所以與當天未知交易量的可用性不同。</p>
 <p class="source-note">來源：ISLP §10.5.2，印刷 pp.421–424、式 10.20–10.22；官方 Lab 時間序列段使用相同落後期構造。這些是歷史資料的教學示例。</p>
 </div></details>
 </section>
-<section id="fitting">
-<!-- GEN:BEGIN sec:fitting -->
-  <div class="section-number">PART 05 · 怎麼擬合</div>
-  <h2>反向傳播、SGD、dropout：神經網路的訓練流程 <span class="sec-badge"><a href="#w11-source-islp">教科書 · 第 10.7 節</a></span><span class="sec-badge"><a href="#w11-source-esl">進階參考 · 第 11.4 節 · 進階</a></span></h2>
-<!-- GEN:END sec:fitting -->
+<section id="attention">
+<!-- GEN:BEGIN sec:attention -->
+  <div class="section-number">PART 09 · 注意力與 Transformer</div>
+  <h2>讓每個位置依內容選擇要讀的資訊 <span class="sec-badge">講義 10 · 注意力與 Transformer</span></h2>
+<!-- GEN:END sec:attention -->
 
-  <p>前面都在講模型長什麼樣，這一節講怎麼把參數估出來。目標函數以量化反應為例：</p>
-
-  $$R(\theta) = \frac{1}{2} \sum_{i=1}^{n}
-    \left(y_i - f_\theta(x_i)\right)^2 \tag{10.25}$$
-
-  <p>問題在於這個 R(θ) <strong>不是凸函數</strong>。線性迴歸有閉式解、
-  邏輯斯迴歸的對數概似是凹的，但唯一有限解還需要可識別性與不存在分離等條件。神經網路通常沒有閉式解或凸性保障：
-  它有很多局部極小，而我們只能用梯度下降慢慢滑下去、
-  以找到足夠好的解為目標，但無法保證找到全域最佳解。</p>
-
-<details class="qa-item reading-detail" id="w11detail-gd-experiment"><summary>數值實驗：起點與步長如何影響梯度下降</summary>
-<div class="detail-body"><div class="viz-layout" data-provenance="book-redraw" data-source-note="依 ISLP Ch.10 習題 6 的 R(β)=sinβ+β/10 即時計算。">
-  <div>
-    <div class="viz-panel">
-      <div class="chart-wrap tall"><canvas id="w11gdChart"></canvas>
-        <div class="chart-fallback"><div><b>圖表需要連網載入 Chart.js</b>。此圖的重點：同一個函數、同一個學習率，只是起點不同，梯度下降就會滑進不同的局部極小，這是非凸最佳化可能出現的結果。</div></div>
-      </div>
-      <div class="status-banner" id="w11gdStatus"><span class="status-icon">›</span><span class="status-text">拖滑桿改起點與學習率，按「開始」看軌跡。</span></div>
-      <div class="controls-bar"><div class="slider-row" style="flex:1 1 180px;margin-bottom:0;min-width:0;"><span class="slider-label" style="min-width:26px;">β⁰</span><input type="range" id="w11gdB0s" min="-6" max="6" step="0.1" value="2.3" oninput="w11gdSync()" onchange="w11gdSync()" style="min-width:0;flex:1 1 0;"><span class="slider-val" id="w11gdB0v" style="min-width:44px;">2.3</span></div><div class="slider-row" style="flex:1 1 180px;margin-bottom:0;min-width:0;"><span class="slider-label" style="min-width:22px;">ρ</span><input type="range" id="w11gdRhos" min="0.02" max="1.6" step="0.02" value="0.1" oninput="w11gdSync()" onchange="w11gdSync()" style="min-width:0;flex:1 1 0;"><span class="slider-val" id="w11gdRhov" style="min-width:44px;">0.10</span></div><button class="btn btn-play" onclick="w11gdRun()">▶ 開始</button><button class="btn btn-reset" onclick="w11gdReset()">重置</button></div>
-      <div class="viz-source"><span>講義／課本重繪</span></div>
-    </div>
-  </div>
-  <div class="side-panel">
-    <div class="info-card">
-      <div class="ic-title">怎麼玩 <span class="ic-badge">習題 6</span></div>
-      這是 ISLP 習題 6 的函數 R(β) = sin(β) + β/10。拖滑桿改起點 β⁰ 與學習率 ρ，看軌跡往哪裡收斂。<strong>β⁰ = 2.3 會滑到 β ≈ 4.61，β⁰ = 1.4 卻掉到 β ≈ −1.67</strong>——兩個不同的谷底，這正是 6(c) 與 6(d) 要你比較的事。提高學習率時，軌跡可能在極小點兩側交替靠近；振盪不等於發散。
-    </div>
-    <div class="info-card">
-      <div class="ic-title">這次的軌跡</div>
-      <div class="ic-row"><span class="ic-label">起點 β⁰</span><span class="ic-value" id="w11gdB0">2.30</span></div><div class="ic-row"><span class="ic-label">學習率 ρ</span><span class="ic-value" id="w11gdRho">0.10</span></div><div class="ic-row"><span class="ic-label">走了幾步</span><span class="ic-value" id="w11gdSteps">—</span></div><div class="ic-row"><span class="ic-label">收斂到 β ≈</span><span class="ic-value" id="w11gdEnd">—</span></div><div class="ic-row"><span class="ic-label">那裡的 R(β)</span><span class="ic-value" id="w11gdVal">—</span></div><div class="ic-row"><span class="ic-label">落在哪個極小點附近</span><span class="ic-value" id="w11gdGlobal">—</span></div>
-    </div>
-    <div class="info-card">
-      <div class="ic-title">更新規則</div>
-      每一步做 β ← β − ρ·R′(β)，其中 R′(β) = cos(β) + 1/10。導數為 0 的地方就是駐點。收斂需要步長與目標函數等條件；即使收斂到駐點，不保證是最低的那個。
-    </div>
-  </div>
-</div></div></details>
-
-<div class="info-box">
-  <span class="info-label">三個讓它跑得動的技巧</span>
-  <strong>反向傳播：</strong>用連鎖律由輸出往回逐層算梯度，
-  重複利用前一層算好的中間量，
-  成本跟一次前向傳播同一個量級。<br>
-  <strong>隨機梯度下降：</strong>每一步只用一小批（minibatch）樣本估梯度。
-  除了便宜，取樣雜訊會改變最佳化軌跡，有時有助於泛化或離開某些區域，但不保證跳出所有不好的局部極小。<br>
-  <strong>Dropout：</strong>訓練時隨機把一部分單元設成 0，剩下的按比例放大。
-  每一批看到的都是不同的子網路，沒有單元能依賴特定同伴。
-  ISLP 說它的精神接近隨機森林，都靠隨機性打散相關性。
-</div>
-
-  <p>另一個常用的正則化手段是<strong>早停</strong>。
-  訓練誤差通常隨訓練下降，但 SGD 的單步或單一 epoch 不保證單調；驗證誤差可能先降後升；在轉折點停下來，
-  效果跟加懲罰項類似。<code>ErrorTracker</code> 回呼只記錄驗證曲線；官方 Hitters lab
-  仍跑滿 <code>max_epochs=50</code>，沒有 <code>EarlyStopping</code> 回呼或依驗證結果選 epoch。</p>
-
-<div class="qa-box">
-  <div class="qa-head">觀念釐清</div>
-  <details class="qa-item"><summary>Q：非凸最佳化會受局部極小影響，為什麼仍可用來訓練模型？</summary>
-    <div class="qa-a"><p>局部極小會影響結果，但仍有幾個因素有助於找到可用的解。</p><p>第一，實務上在高維空間裡，會嚴重影響結果的局部極小相對較少：也可能遇到鞍點；在適當條件下，隨機擾動有助於離開鞍點附近。第二，學習的目標是降低<strong>測試</strong>誤差；訓練誤差的全域最小值本身不足以衡量泛化；訓練誤差的全域最小很可能就是嚴重過度擬合的那個點。</p><p>此外，<strong>訓練結果會受隨機性影響。</strong>同一份資料換一個隨機種子，跑出來的網路不一樣、測試誤差也不一樣。官方 lab 每次訓練前都呼叫 <code>seed_everything</code>，並在 <code>Trainer</code> 裡設 <code>deterministic=True</code>，就是為了讓結果可重現。</p></div>
-  </details>
-  <details class="qa-item"><summary>Q：dropout 為什麼要「按比例放大」？</summary>
-    <div class="qa-a"><p>因為訓練與預測時的行為必須對得起來。訓練時如果丟掉 40% 的單元，下一層收到的加總平均就只剩 60%；預測時所有單元都在，加總會突然變大 1/0.6 倍，模型等於面對一個沒見過的輸入分布。</p><p>解法是訓練時把留下來的值除以 0.6，讓期望值維持不變，預測時就什麼都不用做。這叫 inverted dropout，也是 <code>nn.Dropout</code> 的做法。順帶一提，這就是為什麼 <code>model.eval()</code> 很重要——它會關掉 dropout；忘了呼叫的話預測會帶著隨機性。</p></div>
-  </details>
-</div>
-
-<div class="quiz-box">
-  <div class="quiz-label">QUIZ · minibatch 的大小</div>
-  <p>把批次大小從 32 改成整個訓練集（也就是每一步都用全部資料算梯度），會發生什麼？</p>
-  <div class="quiz-options" id="qSgdOptions"><div class="quiz-opt" data-correct="false" data-fb="期望值確實一樣，但最佳化還受到梯度變動的影響。&lt;strong&gt;變異數也是演算法行為的一部分&lt;/strong&gt;——雜訊改變了它會走到哪裡去。而且更新次數差了 n/32 倍，這一點跟期望值無關。" onclick="quizCheck('qSgd', this)"><span class="opt-letter">(A)</span> 完全一樣，因為梯度的期望值不變</div><div class="quiz-opt" data-correct="true" data-fb="對。梯度更準不等於學得更好：&lt;strong&gt;參數更新的次數大幅減少&lt;/strong&gt;，相同 epoch 數代表的更新次數不同，不能據此斷定哪一種一定較好。批次抽樣雜訊會改變軌跡：在某些條件下有助於最佳化或泛化，但不保證全批次的測試表現一定較差。" onclick="quizCheck('qSgd', this)"><span class="opt-letter">(B)</span> 一個 epoch 只更新一次，使用完整資料梯度並移除批次抽樣雜訊</div><div class="quiz-opt" data-correct="false" data-fb="算一次全資料的梯度本來就比算一個批次貴 n/32 倍，總計算量沒有變少。而且大批次沒辦法塞進記憶體是很常見的實際限制，minibatch 一開始就是為了這個而發明的。" onclick="quizCheck('qSgd', this)"><span class="opt-letter">(C)</span> 會更快，因為少了每個批次的額外成本</div></div>
-  <div class="quiz-feedback" id="qSgdFeedback"></div>
-</div>
-
-<details class="qa-item reading-detail" id="w11detail-gradients"><summary>計算細節：反向傳播與正則化</summary>
-<div class="detail-body"><h3>反向傳播：每一個參數要往哪裡更新？</h3>
-<p>先看一筆輸入 $x_i$、反應 $y_i$ 與一層隱藏層。令
-$z_{ik}=w_{k0}+\sum_jw_{kj}x_{ij}$、$a_{ik}=g(z_{ik})$，
-$f_i=\beta_0+\sum_k\beta_ka_{ik}$，單筆損失 $R_i=\tfrac12(f_i-y_i)^2$。
-以 $e_i=f_i-y_i$ 記錄預測誤差；在 g 可微處，四種梯度是：</p>
-$$\frac{\partial R_i}{\partial\beta_0}=e_i,\qquad
-\frac{\partial R_i}{\partial\beta_k}=e_i a_{ik},$$
-$$\frac{\partial R_i}{\partial w_{k0}}=e_i\beta_k g'(z_{ik}),\qquad
-\frac{\partial R_i}{\partial w_{kj}}=e_i\beta_k g'(z_{ik})x_{ij}.$$
-<p>每個參數收到的梯度，包含輸出誤差、沿途權重、激發函數導數與輸入。
-對完整資料的加總損失，將各筆梯度相加；若目標採平均損失，就再除以 n。
-所有梯度都用同一個更新前的參數版本計算，最後才一起做 $\theta\leftarrow\theta-\rho\nabla R$。</p>
-<details class="qa-item proof" id="w11proof-backprop"><summary>證明：單隱藏層的連鎖律</summary>
+<p>RNN 把歷史資訊逐步傳進狀態。注意力讓一個位置直接向可用的位置取資訊。
+查詢（query）描述現在想找的內容，鍵（key）用來算匹配分數，值（value）是匹配後要加權取出的內容。
+在自注意力裡，查詢、鍵和值來自同一段輸入的不同線性投影。以欄向量表示第 $i$ 個位置 $x_i$，
+$q_i=W_Qx_i$、$k_i=W_Kx_i$、$v_i=W_Vx_i$。</p>
+$$s_{ij}=\frac{q_i^\top k_j}{\sqrt{d_k}},\qquad
+\alpha_{ij}=\frac{e^{s_{ij}}}{\sum_{r\in A_i}e^{s_{ir}}},\qquad
+o_i=\sum_{j\in A_i}\alpha_{ij}v_j.$$
+<p>$d_k$ 是查詢與鍵的維度，$A_i$ 是第 $i$ 個查詢可讀的位置。
+先算點積，縮放後沿可讀的鍵做 softmax，再用這些和為 1 的權重混合值。
+自回歸模型通常只允許讀自己和更早的位置。交叉注意力則可以讓解碼端提供查詢，
+用編碼端產生的鍵和值來選取相關片段。</p>
+<h3>多頭注意力到 Transformer</h3>
+<p>多頭注意力用多組投影分別取資訊，再把各頭輸出串接後投影，讓模型學到不同的匹配方式。
+同一輸入若換個順序，沒有位置資訊及遮罩的自注意力只會跟著重排輸出；
+因此 Transformer 加入位置編碼或在注意力中利用相對位置。
+完整區塊還包含逐位置的前饋網路、殘差連接與層正規化。
+原始 Transformer 的解碼器使用遮罩自注意力，也對編碼器的輸出做交叉注意力。</p>
+<details class="qa-item proof" id="w11proof-attention-scale"><summary>證明：點積在高維時為何要縮放？</summary>
 <div class="qa-a">
-<p>輸出損失的導數為 $\partial R_i/\partial f_i=f_i-y_i=e_i$。
-沿著 $\beta_k\to f_i\to R_i$ 的路徑：</p>
-$$\frac{\partial R_i}{\partial\beta_k}=\frac{\partial R_i}{\partial f_i}\frac{\partial f_i}{\partial\beta_k}=e_ia_{ik}.$$
-<p>沿著 $w_{kj}\to z_{ik}\to a_{ik}\to f_i\to R_i$：</p>
-$$\frac{\partial R_i}{\partial w_{kj}}
-=\frac{\partial R_i}{\partial f_i}\frac{\partial f_i}{\partial a_{ik}}
-\frac{\partial a_{ik}}{\partial z_{ik}}\frac{\partial z_{ik}}{\partial w_{kj}}
-=e_i\beta_kg'(z_{ik})x_{ij}.$$
-<p>截距的最後一個導數為 1，因此移除相應輸入因子便得到截距梯度。
-計算時重用前向傳播儲存的 z、a 與輸出，不必對每個參數重新走完整個網路。</p>
+<p>若 $q_i$、$k_j$ 的分量近似獨立、均值為 0、變異數為 1，
+點積是 $d_k$ 個變異數近似為 1 的乘積之和，變異數約為 $d_k$。
+除以 $\sqrt{d_k}$ 可使分數的量級較穩定，避免維度一增加，softmax 就容易因分數落差過大而飽和。
+實際學到的投影未必符合獨立假設，這是設計縮放項的尺度理由。</p>
 </div></details>
-<h3>多層網路沿同一規則往回算</h3>
-<p>令 $z^{(\ell)}=W^{(\ell)}a^{(\ell-1)}+b^{(\ell)}$、$a^{(\ell)}=g_\ell(z^{(\ell)})$，
-並定義 $\delta^{(\ell)}=\partial L/\partial z^{(\ell)}$。逐元素相乘記作 $\odot$，則：</p>
-$$\delta^{(\ell)}=(W^{(\ell+1)})^\top\delta^{(\ell+1)}\odot g_\ell'(z^{(\ell)}),$$
-$$\frac{\partial L}{\partial W^{(\ell)}}=\delta^{(\ell)}(a^{(\ell-1)})^\top,
-\qquad\frac{\partial L}{\partial b^{(\ell)}}=\delta^{(\ell)}.$$
-<p>以 softmax 機率 p 與 one-hot 類別 y 的交叉熵作輸出損失時，輸出層的 δ 就是 p−y。
-這也是為什麼擬合要保留原始 logits：例如 PyTorch 的 CrossEntropyLoss 已包含 log-softmax，不要先做一次 softmax 再當作 logits 傳入。</p>
-<details class="qa-item proof" id="w11proof-softmax-gradient"><summary>證明：softmax 交叉熵的輸出梯度</summary>
-<div class="qa-a">
-<p>$p_m=e^{z_m}/\sum_re^{z_r}$，因此 $\partial p_m/\partial z_k=p_m(\mathbf1_{m=k}-p_k)$。
-對 $L=-\sum_my_m\log p_m$ 微分，並使用 $\sum_my_m=1$：</p>
-$$\frac{\partial L}{\partial z_k}=-\sum_my_m(\mathbf1_{m=k}-p_k)=p_k-y_k.$$
-<p>隱藏層 δ 的公式則把每個後續單元的影響加總，再乘上本層的激發函數導數。</p>
-</div></details>
-<h3>正則化、minibatch 與停止時機</h3>
-<p>Ridge 懲罰把權重平方和加進目標，例如對多類別分類：</p>
-$$R(\theta;\lambda)=-\sum_i\sum_my_{im}\log p_m(x_i)+\lambda\sum_{j\in J}\theta_j^2,
-\qquad\lambda\ge0.$$
-<p>J 是決定要懲罰的參數集合；不一定包含所有截距或輸出層權重。
-受懲罰參數的梯度多出 $2\lambda\theta_j$。不同軟體的損失採加總或平均、懲罰有無 1/2，會影響 λ 的數值對應。</p>
-<p>若定義 $R=\frac1n\sum_iR_i$，隨機抽取大小 B 的批次，以 $\frac1B\sum_{i\in\mathcal B}\nabla R_i$ 估計梯度。
-一個 epoch 表示大致使用完整訓練集一次；48,000 筆資料、批次 128，約更新 375 次。
-層數、層寬、學習率、批次大小、λ、dropout 比率與 epoch 數，都應用訓練／驗證資料決定，測試集留作最後評估。</p>
-<p class="source-note">來源：ISLP §10.7.1–10.7.4，印刷 pp.428–431，式 10.26–10.31；多層 δ 與 softmax 微分是依同一連鎖律展開的本站補充。
-<a href="https://docs.pytorch.org/docs/stable/generated/torch.nn.CrossEntropyLoss.html">PyTorch CrossEntropyLoss 輸入規格</a>。</p>
-<p>圖中的 $R(\beta)=\sin\beta+\beta/10$ 滿足 $|R''(\beta)|\le1$，滑桿 0.02–1.6 在下降步長範圍內。
-但它在整條實數線上沒有下界；β 趨向負無限時 R 也趨向負無限。
-圖中兩個谷底的比較只限顯示區間，不能稱為整條實數線上的全域最小值。</p>
-</div></details>
-</section>
-<section id="doubledesc">
-<!-- GEN:BEGIN sec:doubledesc -->
-  <div class="section-number">PART 06 · 雙下降與該不該用</div>
-  <h2>參數比樣本多還會變好？以及如何評估模型 <span class="sec-badge"><a href="#w11-source-islp">教科書 · 第 10.8 節</a></span><span class="sec-badge"><a href="#w11-source-islp">教科書 · 第 10.6 節</a></span></h2>
-<!-- GEN:END sec:doubledesc -->
-<p>模型更大時，測試誤差不一定只升不降；但模型大小也不能代替驗證。先建立簡單基準，再用獨立資料判斷增加複雜度是否有幫助。</p><details class="qa-item reading-detail" id="w11detail-double-descent"><summary>進階：內插、最小範數與雙下降</summary>
-<div class="detail-body">
-  <p>從第 2 章開始，這本書一直在講同一件事：測試誤差對模型彈性是 U 形的，
-  因此把訓練誤差壓到 0 後，仍需檢查泛化表現。§10.8 進一步討論雙下降現象。</p>
-
-  <p>設定很簡單，用的還是第 7 章的自然樣條，跟神經網路無關：
-  n = 20 筆資料來自 Y = sin(X) + ε，X 均勻分布在 [−5, 5]、ε 的標準差是 0.3。
-  然後擬合自由度 d 的自然樣條，讓 d 從 2 一路加到 100。</p>
-
-  <p>d = 20 時自由度等於樣本數，樣條剛好穿過每一個點，訓練誤差變成 0：
-  這就是<strong>內插門檻</strong>。d 再往上，最小平方解不再唯一（有無限多組係數都能穿過），
-  課本挑的是係數平方和最小的那一組，也就是<strong>最小範數解</strong>。</p>
-
-<div class="viz-layout" data-provenance="simulation" data-source-note="依 ISLP 圖 10.20／10.21 的設定以固定種子重新模擬；數值為本站計算。">
-  <div>
-    <div class="viz-panel">
-      <div class="chart-wrap tall"><canvas id="w11ddChart"></canvas>
-        <div class="chart-fallback"><div><b>圖表需要連網載入 Chart.js</b>。此圖的重點：測試誤差在 d = n = 20 附近衝到最高，然後隨著自由度繼續增加又降下來，這就是雙下降。訓練誤差則在 d = 20 之後一直是 0。</div></div>
-      </div>
-      <div class="status-banner" id="w11ddStatus"><span class="status-icon">›</span><span class="status-text">紅線是測試誤差、藍線是訓練誤差。注意 d = 20 那根尖峰。</span></div>
-      <div class="controls-bar"><button class="btn btn-toggle" onclick="w11ddShow(&quot;err&quot;)">誤差曲線</button><button class="btn btn-toggle" onclick="w11ddShow(&quot;fit&quot;)">看擬合曲線</button><label class="slider-label">面板 d</label><select id="w11ddSel" class="mono" onchange="w11ddShow(&quot;fit&quot;)"><option value="8">d = 8</option><option value="20" selected>d = 20</option><option value="42">d = 42</option><option value="80">d = 80</option></select></div>
-      <div class="viz-source"><span>模擬示意</span></div>
-    </div>
-  </div>
-  <div class="side-panel">
-    <div class="info-card">
-      <div class="ic-title">怎麼看這張圖 <span class="ic-badge">圖 10.20／10.21</span></div>
-      橫軸是自然樣條的自由度 d，縱軸是誤差（對數刻度）。<strong>藍線訓練誤差</strong>在 d = 20 之後貼著 0；<strong>紅線測試誤差</strong>先 U 形、在 d = 20 衝高、然後第二次下降。按「看擬合曲線」切換到課本圖 10.21 的四個面板。
-    </div>
-    <div class="info-card">
-      <div class="ic-title">幾個位置</div>
-      <div class="ic-row"><span class="ic-label">d = 8（U 形谷底）</span><span class="ic-value" id="w11dd8">—</span></div><div class="ic-row"><span class="ic-label">d = 19</span><span class="ic-value" id="w11dd19">—</span></div><div class="ic-row"><span class="ic-label">d = 20（內插門檻）</span><span class="ic-value" id="w11dd20">—</span></div><div class="ic-row"><span class="ic-label">d = 42</span><span class="ic-value" id="w11dd42">—</span></div><div class="ic-row"><span class="ic-label">d = 100</span><span class="ic-value" id="w11dd100">—</span></div><div class="ic-row"><span class="ic-label">訊噪比 Var(f)/σ²</span><span class="ic-value" id="w11ddSnr">—</span></div>
-    </div>
-    <div class="info-card">
-      <div class="ic-title">兩個要注意的地方</div>
-      d = 20 只有一種方式穿過 20 個點，而那一種很極端；d = 42 有無限多種，挑出的平滑解有較小的起伏。切到擬合曲線會看到 Σβ² <strong>在 d = 20 最大、之後反而變小</strong>。<br>另外，訓練誤差在 d ≥ 20 之後<strong>真的是 0</strong>（10⁻²⁸ 量級），但對數軸畫不出 0，所以藍線被壓在 10⁻⁵ 的底線上。
-    </div>
-  </div>
-</div>
-
-<div class="info-box">
-  <span class="info-label">雙下降沒有推翻偏差–變異取捨</span>
-  ISLP 提醒讀者：橫軸畫的是「基底函數的個數」，
-  而那並沒有正確反映內插模型實際的彈性。d = 42 的最小範數樣條，
-  變異其實比 d = 20 的樣條<strong>小</strong>，它只是用比較多的基底去表達一個比較平滑的函數。<br>
-  另外兩件要記住的事：<strong>這本書裡大多數方法不會出現雙下降</strong>
-  （正則化方法通常不內插資料）；而且在這個例子裡，
-  如果改用嶺迴歸擬合樣條並好好選懲罰項，測試誤差還會更低。
-  <strong>判斷模型大小時，仍需比較正則化與測試誤差。</strong>
-</div>
-
-  <p>這跟深度學習的關係在最後一段：訓練神經網路時我們常常用遠多於樣本數的參數，
-  而且真的能把訓練誤差壓到 0 還表現得不錯。ISLP 的解釋是
-  <strong>最佳化方法的隱含偏好也會影響最後選到的內插解</strong>。例如平方損失的線性模型從零初始化，採適當步長的梯度下降收斂時可得到最小歐氏範數解；一般神經網路的 SGD 不保證得到最小範數或最平滑解。
-  是否泛化良好仍要由資料、模型、正則化與獨立評估判斷。</p>
-
-  <p>順帶把 §10.6 的建議收在這裡。ISLP 對「該不該用深度學習」的答案是：
-  <strong>先跑簡單模型當基準，讓深度學習去證明自己值得。</strong>
-  Hitters 那個例子就是示範：三個模型表現相近時，選看得懂的那個。
-  CIFAR 的影像具有空間結構，適合發揮 CNN 的優勢；文字分類仍要實測詞袋的線性基準。
-  ISLP 圖 10.11 的 IMDB 比較中，lasso 邏輯斯迴歸與兩隱藏層網路的測試準確率就相近。</p>
-
+<p class="source-note"><a href="https://speech.ee.ntu.edu.tw/~hylee/ml/ml2021-course-data/self_v7.pptx">李宏毅的自注意力講義（PPTX）</a> <span aria-hidden="true">｜</span>
+<a href="https://d2l.ai/chapter_attention/positional-information.html">位置資訊圖解</a> <span aria-hidden="true">｜</span>
+<a href="https://arxiv.org/abs/1706.03762">Transformer 原論文</a></p>
 <div class="quiz-box">
-  <div class="quiz-label">QUIZ · 雙下降在說什麼</div>
-  <p>下面哪一句符合 ISLP §10.8 的說明？</p>
-  <div class="quiz-options" id="qDdOptions"><div class="quiz-opt" data-correct="false" data-fb="ISLP 明確反駁了這個讀法。取捨仍然成立，只是橫軸那個「基底個數」沒有正確衡量彈性。而且課本自己說了，同一個例子改用嶺迴歸會得到&lt;strong&gt;更低&lt;/strong&gt;的測試誤差。增加模型大小仍有擬合與泛化的取捨。" onclick="quizCheck('qDd', this)"><span class="opt-letter">(A)</span> 偏差–變異取捨在深度學習裡不成立，模型愈大測試誤差就愈低</div><div class="quiz-opt" data-correct="true" data-fb="對。參數變多之後，&lt;strong&gt;有多個內插解可供選擇&lt;/strong&gt;，在這個樣條基底與資料設定下，最小範數選解呈現較平滑的曲線；滿秩的 d = n 系統只有唯一內插解。最小係數範數依賴基底，不是所有函數空間都保證最小曲率。" onclick="quizCheck('qDd', this)"><span class="opt-letter">(B)</span> 測試誤差的第二次下降，是因為 d > n 時我們挑了最小範數解，而它比 d = n 的唯一內插解平滑得多</div><div class="quiz-opt" data-correct="false" data-fb="順序反了。d = 20 就已經把訓練誤差壓到 0，而那正是測試誤差最糟的地方。零訓練誤差是必要條件；要出現這裡的第二次下降，仍需選到夠平滑的內插解。" onclick="quizCheck('qDd', this)"><span class="opt-letter">(C)</span> 只要把訓練誤差壓到 0，測試誤差就會開始下降</div></div>
-  <div class="quiz-feedback" id="qDdFeedback"></div>
+  <div class="quiz-label">查詢會和哪個量比較？</div>
+  <p>現在要更新位置 i 的表示。對每個允許讀取的位置 j，應該怎麼計算？</p>
+  <div class="quiz-options" id="qAttentionOptions"><div class="quiz-opt" data-correct="false" data-fb="均勻平均是分數全相同的特例。一般的權重依查詢和鍵的匹配而變。" onclick="quizCheck('qAttention', this)"><span class="opt-letter">(A)</span> 直接平均允許讀取的值。</div><div class="quiz-opt" data-correct="true" data-fb="對。鍵參與匹配，值提供要帶回位置 i 的內容。" onclick="quizCheck('qAttention', this)"><span class="opt-letter">(B)</span> 用 i 的查詢和 j 的鍵算分數，把分數換成權重，再加權 j 的值。</div><div class="quiz-opt" data-correct="false" data-fb="標準點積注意力用查詢和鍵比對，輸出是值的加權和。" onclick="quizCheck('qAttention', this)"><span class="opt-letter">(C)</span> 用 i 的值和 j 的值算分數，再加權每個 j 的鍵。</div></div>
+  <div class="quiz-feedback" id="qAttentionFeedback"></div>
 </div>
-</div></details>
 </section>
 <section id="exercises">
 <!-- GEN:BEGIN sec:exercises -->
   <div class="section-number">EXERCISES · 練習</div>
   <h2>動手驗證：教科書第 10 章精選題 <span class="sec-badge"><a href="#w11-source-islp">教科書 · 第 10.10 節 習題</a></span></h2>
-  <p>下面幾題取自 ISLP §10.10 的課後習題，題號都對得回課本。先自己想過再點選項；
-  每個選項都有解說；需要完整解答時，可查閱下面2個站。</p>
+  <p>練習安排在各個主題旁。先自行作答，再用選項回饋核對推理。</p>
   <div class="sol-links"><a href="https://github.com/Mohamed-Badry/islp-solutions/blob/main/Exercises_ch10.ipynb" target="_blank" rel="noopener">🔗 ISLP 解答（Mohamed-Badry）</a><a href="https://yuhangzhou88.github.io/ESL_Solution/" target="_blank" rel="noopener">🔗 ESL 解答（YuhangZhou88）</a></div>
 <!-- GEN:END sec:exercises -->
 
@@ -1713,34 +1959,32 @@ $$R(\theta;\lambda)=-\sum_i\sum_my_{im}\log p_m(x_i)+\lambda\sum_{j\in J}\theta_
 
 
 
-<p>參數計算、softmax 性質與模型結果的練習，已放在各節相應的收合延伸中。第一輪先確認你能說明各種架構保留什麼資訊，以及訓練和驗證各負責什麼。</p>
+<p>用 ISLP 課後題練習 <a href="#w11detail-parameters">多層網路參數與 softmax</a>、<a href="#w11detail-cifar">卷積參數</a>和<a href="#w11detail-hitters">模型評估</a>。</p>
 </section>
 <section id="reference">
 <!-- GEN:BEGIN sec:reference -->
   <div class="section-number">重點速查與來源</div>
-  <h2>深度學習（補充）速查表 <span class="sec-badge"><a href="#w11-source-islp">教科書 · 第 10 章 · 補充</a></span></h2>
-<details class="qa-item reading-detail" id="w11-detail-sources"><summary>來源：完整書目與章節定位</summary><div class="detail-body"><div class="source-list"><h3>本頁書目與章節定位</h3><ul><li id="w11-source-islp"><strong>教科書</strong>：<cite>An Introduction to Statistical Learning with Applications in Python</cite>。James、Witten、Hastie、Tibshirani、Taylor，2023。<a href="https://www.statlearning.com/" target="_blank" rel="noopener">原書與下載資訊</a><br>本頁對應：教科書 · 第 10 章開頭；教科書 · 第 10.1 節；教科書 · 第 10.2 節；教科書 · 第 10.3 節；教科書 · 第 10.4 節；教科書 · 第 10.5 節；教科書 · 第 10.7 節；教科書 · 第 10.8 節；教科書 · 第 10.6 節。</li>
-<li id="w11-source-esl"><strong>進階參考</strong>：<cite>The Elements of Statistical Learning</cite>。Hastie、Tibshirani、Friedman，第二版。<a href="https://hastie.su.domains/ElemStatLearn/" target="_blank" rel="noopener">原書與下載資訊</a><br>本頁對應：進階參考 · 第 11.3 節；進階參考 · 第 11.4–11.6 節；進階參考 · 第 11.4 節 · 進階。</li></ul></div></div></details>
+  <h2>深度學習速查表 <span class="sec-badge"><a href="#w11-source-islp">教科書 · 第 10 章</a></span></h2>
+<details class="qa-item reading-detail" id="w11-detail-sources"><summary>來源：完整書目與章節定位</summary><div class="detail-body"><div class="source-list"><h3>本頁書目與章節定位</h3><ul><li id="w11-source-islp"><strong>教科書</strong>：<cite>An Introduction to Statistical Learning with Applications in Python</cite>。James、Witten、Hastie、Tibshirani、Taylor，2023。<a href="https://www.statlearning.com/" target="_blank" rel="noopener">原書與下載資訊</a><br>本頁對應：教科書 · 第 10 章開頭；教科書 · 第 10.1 節；教科書 · 第 10.2 節；教科書 · 第 10.7 節；教科書 · 第 10.6 節；教科書 · 第 10.8 節；教科書 · 第 10.3 節；教科書 · 第 10.4 節；教科書 · 第 10.5 節。</li>
+<li id="w11-source-esl"><strong>進階參考</strong>：<cite>The Elements of Statistical Learning</cite>。Hastie、Tibshirani、Friedman，第二版。<a href="https://hastie.su.domains/ElemStatLearn/" target="_blank" rel="noopener">原書與下載資訊</a><br>本頁對應：進階參考 · 第 11.3 節；進階參考 · 第 11.4–11.6 節；進階參考 · 第 11.4 節。</li></ul></div></div></details>
 <!-- GEN:END sec:reference -->
 <p>需要核對完整公式、比較表或實作時，再展開下方速查。</p><details class="qa-item reading-detail" id="w11detail-reference"><summary>查閱完整速查與延伸提醒</summary>
 <div class="detail-body">
-  <p>考前把這一頁掃過去就好。這一章不在考試範圍，但它補充了 ISLP 的神經網路主題。</p>
-
-  <h3>四種架構對照</h3>
+  <h3>依輸入結構挑架構</h3>
 <div style="overflow-x:auto;"><table class="cmp-table" style="width:100%;font-size:.85rem;">
   <thead><tr><th>架構</th><th>適合什麼輸入</th><th>關鍵構造</th><th>權重共享嗎</th><th>ISLP 節次</th></tr></thead>
-  <tbody><tr><td>單層／多層全連接</td><td>沒有特殊結構的表格資料</td><td>隱藏層 ＋ 激發函數</td><td>沒有</td><td>§10.1–10.2</td></tr><tr><td>卷積網路（CNN）</td><td>影像等有空間結構的資料</td><td>卷積 ＋ 池化</td><td>有，在空間上</td><td>§10.3</td></tr><tr><td>遞迴網路（RNN／LSTM）</td><td>文字、時間序列等有順序的資料</td><td>隱藏狀態逐步更新</td><td>有，在時間上</td><td>§10.5</td></tr><tr><td>詞袋 ＋ 全連接</td><td>文件（丟掉詞序）</td><td>出現與否的長向量</td><td>不適用</td><td>§10.4</td></tr></tbody>
+  <tbody><tr><td>單層／多層全連接</td><td>沒有特殊結構的表格資料</td><td>隱藏層 ＋ 激發函數</td><td>沒有</td><td>§10.1–10.2</td></tr><tr><td>卷積網路（CNN）</td><td>影像等有空間結構的資料</td><td>卷積 ＋ 池化</td><td>有，在空間上</td><td>§10.3</td></tr><tr><td>遞迴網路（RNN／LSTM）</td><td>文字、時間序列等有順序的資料</td><td>隱藏狀態逐步更新</td><td>有，在時間上</td><td>§10.5</td></tr><tr><td>詞袋 ＋ 全連接</td><td>文件（丟掉詞序）</td><td>出現與否的長向量</td><td>不適用</td><td>§10.4</td></tr><tr><td>Transformer</td><td>文字或可表示成一串項目的資料</td><td>依內容決定注意力權重</td><td>同一組投影用於各位置</td><td>課程講義</td></tr></tbody>
 </table></div>
 
   <h3>官方 lab 的實跑數字</h3>
 <div style="overflow-x:auto;"><table class="cmp-table" style="width:100%;font-size:.85rem;">
   <thead><tr><th>資料</th><th>模型</th><th>指標</th><th>數值</th></tr></thead>
-  <tbody><tr><td>Hitters</td><td>線性迴歸</td><td>測試 MAE</td><td>259.72</td></tr><tr><td>Hitters</td><td>lasso（10 折 CV）</td><td>測試 MAE</td><td>235.68</td></tr><tr><td>Hitters</td><td>單層網路（50 單元、dropout 0.4）</td><td>測試 MAE</td><td><strong>221.83</strong></td></tr><tr><td>MNIST</td><td>多元邏輯斯迴歸</td><td>測試準確率</td><td>0.9161</td></tr><tr><td>MNIST</td><td>兩層網路（256／128）</td><td>測試準確率</td><td><strong>0.9620</strong></td></tr><tr><td>CIFAR-100</td><td>四組卷積區塊</td><td>測試準確率</td><td>0.4270</td></tr><tr><td>IMDB</td><td>詞袋 ＋ 兩層網路</td><td>測試準確率</td><td><strong>0.8450</strong></td></tr><tr><td>IMDB</td><td>LSTM</td><td>測試準確率</td><td>0.8400</td></tr><tr><td>NYSE</td><td>線性 AR（落後 5 期）</td><td>測試 R²</td><td>0.4129</td></tr><tr><td>NYSE</td><td>線性 AR ＋ 星期幾</td><td>測試 R²</td><td><strong>0.4596</strong></td></tr><tr><td>NYSE</td><td>RNN（12 維隱藏狀態）</td><td>測試 R²</td><td>0.4150</td></tr><tr><td>NYSE</td><td>非線性 AR</td><td>測試 R²</td><td>0.4660</td></tr></tbody>
+  <tbody><tr><td>Hitters</td><td>線性迴歸</td><td>測試 MAE</td><td>259.72</td></tr><tr><td>Hitters</td><td>lasso（10 折 CV）</td><td>測試 MAE</td><td>235.68</td></tr><tr><td>Hitters</td><td>單層網路（50 單元、dropout 0.4）</td><td>測試 MAE</td><td><strong>221.83</strong></td></tr><tr><td>MNIST</td><td>多元邏輯斯迴歸</td><td>測試準確率</td><td>0.9161</td></tr><tr><td>MNIST</td><td>兩層網路（256／128）</td><td>測試準確率</td><td><strong>0.9620</strong></td></tr><tr><td>CIFAR-100</td><td>四組卷積區塊</td><td>測試準確率</td><td>0.4270</td></tr><tr><td>IMDB</td><td>詞袋 ＋ 兩層網路</td><td>測試準確率</td><td><strong>0.8450</strong></td></tr><tr><td>IMDB</td><td>LSTM</td><td>測試準確率</td><td>0.8400</td></tr><tr><td>NYSE</td><td>線性 AR（落後 5 期）</td><td>測試 R²</td><td>0.4129</td></tr><tr><td>NYSE</td><td>線性 AR ＋ 星期幾</td><td>測試 R²</td><td><strong>0.4596</strong></td></tr><tr><td>NYSE</td><td>RNN（12 維隱藏狀態）</td><td>測試 R²</td><td>0.4150</td></tr><tr><td>NYSE</td><td>非線性 AR ＋ 星期幾</td><td>測試 R²</td><td>0.4660</td></tr></tbody>
 </table></div>
   <p style="font-size:.82rem;color:var(--muted);">這些是官方 lab 的實跑結果，
-  <strong>跟課本表格的數字不一樣</strong>：Table 10.1 的 MNIST 錯誤率是 1.8%（此處 3.8%），
-  Table 10.2 的 Hitters MAE 是線性 254.7／lasso 252.3／神經網路 257.4。
-  差別來自切分、epoch 數與套件版本。引用時要說清楚是哪一組。</p>
+  ISLP 表 10.1 的兩層網路 MNIST 錯誤率是 1.8%，這份 Lab 的結果是 3.8%。
+  ISLP 表 10.2 的 Hitters MAE 是線性 254.7、lasso 252.3、神經網路 257.4。
+  閱讀時請用同一份資料切分及評估設定比較。</p>
 
   <h3>公式速查</h3>
 <div style="overflow-x:auto;"><table class="cmp-table" style="width:100%;font-size:.85rem;">
@@ -1761,11 +2005,10 @@ $$R(\theta;\lambda)=-\sum_i\sum_my_{im}\log p_m(x_i)+\lambda\sum_{j\in J}\theta_
 
 <div class="info-box warm">
   <span class="info-label">使用時的檢查</span>
-  <strong>先跑基準再跑網路。</strong>ISLP 每個例子都先給線性模型或 lasso 的數字，
-  沒有基準線你不會知道網路是好是壞。<strong>輸入一定要標準化</strong>，統計量只能從訓練資料算。
-  <strong>預測前記得 <code>model.eval()</code></strong>，否則 dropout 還開著、
-  預測會帶隨機性。<strong>固定隨機種子</strong>：非凸最佳化換個種子就換個答案，
-  官方 lab 用 <code>seed_everything</code> 加 <code>deterministic=True</code>。
+  <strong>先建立適合任務的基準。</strong>使用同一切分和指標比較。
+  適合的特徵縮放依資料而定，若採用從資料估計的縮放，請用訓練集計算統計量。
+  預測前用 <code>model.eval()</code> 切換推論行為，讓 dropout 停用，預設 BN 也會改用固定統計量。
+  官方 Lab 用 <code>seed_everything</code> 和 <code>deterministic=True</code> 讓同一環境的結果較易重現。
 </div>
 
   
@@ -1792,7 +2035,7 @@ $$R(\theta;\lambda)=-\sum_i\sum_my_{im}\log p_m(x_i)+\lambda\sum_{j\in J}\theta_
 </div>
 <!-- GEN:BEGIN footer -->
 <footer>
-  互動式深度學習（補充）教學 · 基於 An Introduction to Statistical Learning with Applications in Python (ISLP) 第 10 章與 NSYSU MATH524 課程講義<br>
+  互動式深度學習教學 · 基於 An Introduction to Statistical Learning with Applications in Python (ISLP) 第 10 章與 NSYSU MATH524 課程講義<br>
   <span style="font-family:'JetBrains Mono',monospace;font-size:.78rem;color:var(--accent3);">Designed for NSYSU · Interactive Python self-study</span>
 </footer>
 <!-- GEN:END footer -->
@@ -2443,7 +2686,6 @@ HC.initFlashcards = () => {
 <!-- GEN:END sharedjs -->
 <!-- PAGEJS:BEGIN -->
 <script>
-/* ===== 烘焙資料（tools/frames/gen_deeplearning.py，固定種子）===== */
 const FRAMES_w11dd = {"meta":{"src":"ISLP §10.8（圖 10.20 與 10.21 的模擬設定）","seed":"np.random.default_rng(100…149)，n=20、σ=0.3、測試集 2000 筆","versions":"numpy 1.24.4 · pandas 2.3.2 · scikit-learn 1.6.1 · ISLP 0.4.0","gen":"tools/frames/gen_deeplearning.py","note":"依課本 §10.8 的設定重跑，不是圖 10.20 的逐點複製。誤差曲線是 50 組重抽樣的平均（單一次抽樣時 n = 20 的分位數節點常擠在一起，尖峰會跑掉）；面板用第 0 組。課本沒有公佈亂數種子，所以高低會有差，但兩段下降與 d = 20 那根尖峰的位置一致。"},"n":20,"sigma":0.3,"thr":20,"snr":5.86,"reps":50,"ds":[2,3,4,5,6,8,10,12,14,16,18,19,20,21,22,24,26,28,30,34,38,42,46,50,56,62,70,80,90,100],"train":[0.5317,0.4862,0.1374,0.1066,0.0719,0.0546,0.0438,0.0338,0.0266,0.0167,0.0081,0.0037,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"test":[0.628,0.682,0.211,0.197,0.151,0.188,0.23,0.453,1.159,3.188,1017.449,1617.844,1201.658,1512.48,296.514,46.9,14.404,11.647,7.113,3.789,1.809,1.29,1.027,0.982,0.959,0.593,0.358,0.357,0.38,0.398],"xtr":[-4.57,-3.1,-2.153,-2.111,-0.058,0.019,0.352,0.81,0.965,0.966,0.999,1.293,1.882,2.71,2.903,3.35,4.103,4.737,4.815,4.958],"ytr":[0.692,-0.463,-0.905,-1.064,0.396,-0.161,0.859,0.603,0.903,0.834,0.844,0.623,1.053,0.533,0.308,-0.02,-1.066,-1.089,-1.193,-1.481],"grid":[-5.0,-4.917,-4.833,-4.75,-4.667,-4.583,-4.5,-4.417,-4.333,-4.25,-4.167,-4.083,-4.0,-3.917,-3.833,-3.75,-3.667,-3.583,-3.5,-3.417,-3.333,-3.25,-3.167,-3.083,-3.0,-2.917,-2.833,-2.75,-2.667,-2.583,-2.5,-2.417,-2.333,-2.25,-2.167,-2.083,-2.0,-1.917,-1.833,-1.75,-1.667,-1.583,-1.5,-1.417,-1.333,-1.25,-1.167,-1.083,-1.0,-0.917,-0.833,-0.75,-0.667,-0.583,-0.5,-0.417,-0.333,-0.25,-0.167,-0.083,0.0,0.083,0.167,0.25,0.333,0.417,0.5,0.583,0.667,0.75,0.833,0.917,1.0,1.083,1.167,1.25,1.333,1.417,1.5,1.583,1.667,1.75,1.833,1.917,2.0,2.083,2.167,2.25,2.333,2.417,2.5,2.583,2.667,2.75,2.833,2.917,3.0,3.083,3.167,3.25,3.333,3.417,3.5,3.583,3.667,3.75,3.833,3.917,4.0,4.083,4.167,4.25,4.333,4.417,4.5,4.583,4.667,4.75,4.833,4.917,5.0],"truth":[0.959,0.979,0.993,0.999,0.999,0.992,0.978,0.957,0.929,0.895,0.855,0.809,0.757,0.7,0.638,0.572,0.501,0.428,0.351,0.272,0.191,0.108,0.025,-0.058,-0.141,-0.223,-0.303,-0.382,-0.457,-0.53,-0.598,-0.663,-0.723,-0.778,-0.828,-0.872,-0.909,-0.941,-0.966,-0.984,-0.995,-1.0,-0.997,-0.988,-0.972,-0.949,-0.919,-0.884,-0.841,-0.794,-0.74,-0.682,-0.618,-0.551,-0.479,-0.405,-0.327,-0.247,-0.166,-0.083,0.0,0.083,0.166,0.247,0.327,0.405,0.479,0.551,0.618,0.682,0.74,0.794,0.841,0.884,0.919,0.949,0.972,0.988,0.997,1.0,0.995,0.984,0.966,0.941,0.909,0.872,0.828,0.778,0.723,0.663,0.598,0.53,0.457,0.382,0.303,0.223,0.141,0.058,-0.025,-0.108,-0.191,-0.272,-0.351,-0.428,-0.501,-0.572,-0.638,-0.7,-0.757,-0.809,-0.855,-0.895,-0.929,-0.957,-0.978,-0.992,-0.999,-0.999,-0.993,-0.979,-0.959],"panels":[8,20,42,80],"fits":{"8":{"y":[1.207,1.114,1.022,0.929,0.837,0.746,0.656,0.566,0.478,0.391,0.305,0.221,0.138,0.058,-0.021,-0.097,-0.172,-0.243,-0.312,-0.378,-0.441,-0.501,-0.558,-0.611,-0.661,-0.707,-0.749,-0.787,-0.82,-0.85,-0.875,-0.895,-0.91,-0.92,-0.925,-0.925,-0.92,-0.909,-0.894,-0.874,-0.85,-0.821,-0.788,-0.752,-0.712,-0.669,-0.623,-0.574,-0.522,-0.468,-0.411,-0.353,-0.293,-0.231,-0.168,-0.104,-0.038,0.027,0.094,0.16,0.227,0.293,0.359,0.424,0.487,0.548,0.606,0.659,0.707,0.749,0.784,0.811,0.829,0.839,0.843,0.846,0.848,0.851,0.854,0.856,0.856,0.855,0.852,0.846,0.837,0.824,0.807,0.786,0.759,0.727,0.688,0.643,0.591,0.531,0.464,0.388,0.304,0.215,0.121,0.022,-0.079,-0.182,-0.286,-0.39,-0.492,-0.592,-0.688,-0.779,-0.865,-0.944,-1.015,-1.078,-1.13,-1.172,-1.207,-1.233,-1.254,-1.27,-1.282,-1.291,-1.3],"l2":11.8},"20":{"y":[1.455,1.304,1.153,1.004,0.858,0.714,0.574,0.439,0.31,0.186,0.07,-0.038,-0.139,-0.229,-0.31,-0.38,-0.438,-0.483,-0.516,-0.534,-0.538,-0.526,-0.498,-0.453,-0.392,-0.325,-0.259,-0.204,-0.168,-0.16,-0.189,-0.264,-0.394,-0.587,-0.852,-1.161,-1.374,-1.481,-1.493,-1.421,-1.277,-1.072,-0.816,-0.52,-0.196,0.146,0.494,0.838,1.166,1.467,1.731,1.946,2.102,2.187,2.19,2.1,1.907,1.599,1.166,0.595,-0.059,-0.2,0.203,0.717,0.907,0.41,-0.545,-1.438,-1.749,-0.956,1.432,3.107,0.877,2.656,2.443,1.266,0.133,-0.486,-0.671,-0.529,-0.164,0.316,0.806,1.201,1.451,1.574,1.589,1.518,1.383,1.204,1.002,0.799,0.615,0.47,0.37,0.297,0.24,0.19,0.138,0.076,-0.002,-0.104,-0.227,-0.364,-0.507,-0.648,-0.781,-0.899,-0.993,-1.056,-1.083,-1.08,-1.059,-1.031,-1.01,-1.007,-1.034,-1.104,-1.225,-1.39,-1.578],"l2":196.1},"42":{"y":[0.807,0.788,0.768,0.747,0.723,0.697,0.666,0.631,0.591,0.544,0.491,0.43,0.361,0.282,0.194,0.099,-0.0,-0.099,-0.194,-0.28,-0.354,-0.411,-0.449,-0.465,-0.46,-0.436,-0.393,-0.332,-0.258,-0.188,-0.152,-0.178,-0.295,-0.528,-0.848,-1.15,-1.294,-1.298,-1.199,-1.033,-0.838,-0.65,-0.489,-0.355,-0.243,-0.148,-0.066,0.007,0.076,0.145,0.218,0.3,0.394,0.503,0.612,0.702,0.752,0.743,0.657,0.473,0.07,-0.653,-0.173,0.521,0.838,0.815,0.605,0.423,0.417,0.522,0.605,0.358,0.846,0.4,0.464,0.611,0.616,0.606,0.636,0.704,0.807,0.927,1.024,1.055,0.99,0.852,0.68,0.513,0.391,0.335,0.337,0.387,0.476,0.575,0.494,0.276,0.137,0.06,0.018,-0.004,-0.017,-0.039,-0.087,-0.178,-0.321,-0.496,-0.68,-0.85,-0.983,-1.058,-1.058,-0.961,-0.772,-0.565,-0.427,-0.446,-0.685,-1.19,-1.097,-1.338,-1.61],"l2":30.7},"80":{"y":[0.418,0.485,0.548,0.605,0.653,0.688,0.707,0.708,0.686,0.638,0.563,0.466,0.359,0.253,0.162,0.089,0.023,-0.044,-0.124,-0.221,-0.32,-0.404,-0.456,-0.46,-0.42,-0.343,-0.239,-0.133,-0.052,-0.013,-0.004,-0.011,-0.079,-0.322,-0.817,-0.813,-0.336,-0.142,-0.081,-0.046,-0.023,-0.01,-0.003,-0.001,-0.0,-0.0,-0.0,0.0,0.0,0.0,0.0,0.001,0.004,0.009,0.019,0.034,0.056,0.097,0.181,0.334,-0.117,-0.044,0.018,0.325,0.814,0.642,0.171,0.028,0.073,0.375,0.589,0.001,0.848,0.038,0.108,0.581,0.546,0.28,0.071,0.064,0.285,0.642,0.963,1.043,0.791,0.421,0.167,0.056,0.02,0.026,0.095,0.239,0.429,0.511,0.115,0.303,0.107,0.016,-0.003,-0.013,-0.02,-0.017,-0.009,-0.006,-0.008,-0.045,-0.197,-0.497,-0.829,-1.046,-1.01,-0.647,-0.233,-0.05,-0.022,-0.126,-0.577,-1.147,-0.911,-1.164,-0.881],"l2":29.6}}};
 
 
@@ -2823,7 +3065,7 @@ function w11convApply(f) {
   $('w11convVal').textContent = HC.fmt(fm[rr][cc], 3);
   $('w11convSize').textContent = f.pool ? '6×6 → 池化後 3×3' : '(8−3+1)² = 6×6';
   $('w11convNp').textContent = '3×3 + 1 = 10 個';
-  $('w11convFc').textContent = '36 × 64 = 2,304 個';
+  $('w11convFc').textContent = '36 × (64 + 1) = 2,340 個';
 
   if (f.pool) {
     setStatus('w11convSvgStatus',
@@ -3042,7 +3284,7 @@ HC.ready(() => {
 <!-- PAGEJS:END -->
 <!-- DATA:BEGIN -->
 <script>
-const FLASHCARDS = [{"front":"神經網路（Neural Network）","back":"把輸入先做 K 個線性組合、各自過一個非線性函數 g，再把結果線性組合成輸出的模型。式 10.1：f(X) = β₀ + Σₖ βₖ g(wₖ₀ + Σⱼ wₖⱼXⱼ)。把 g 拿掉就退回線性迴歸。"},{"front":"隱藏層（Hidden Layer）","back":"輸入與輸出之間那一排單元。隱藏單元表示模型根據輸入算出的中間量 Aₖ。層數與每層寬度由建模者選擇。"},{"front":"隱藏單元（Hidden Unit）","back":"隱藏層裡的一個節點，值 Aₖ = g(wₖ₀ + Σⱼ wₖⱼXⱼ)。ISLP 稱它為 activation。所有 Aₖ 共用同一個 g，差別只在權重 wₖⱼ。"},{"front":"激發函數（Activation Function）","back":"隱藏單元上的非線性函數 g(z)。非線性是整個模型的關鍵：g 若是恆等函數，兩層線性組合疊起來還是線性組合，模型就退化成線性迴歸。"},{"front":"修正線性單元（ReLU）","back":"g(z) = max(0, z)。負的壓成 0、正的原樣通過。現代網路的預設選擇：算得快、導數取 0 或 1，梯度不會像 sigmoid 那樣在兩端消失。"},{"front":"S 型函數（Sigmoid）","back":"g(z) = eᶻ/(1+eᶻ)，把任意實數壓進 (0, 1)。早期網路的標準激發函數，也正是邏輯斯迴歸用的那個函數。缺點是 |z| 大時曲線幾乎平掉，梯度趨近 0、學不動。"},{"front":"偏置（Bias）","back":"式 10.2 裡的截距項 wₖ₀ 與 β₀。注意這個「bias」跟偏差–變異取捨的偏差沒有關係，ISLP 特別在註腳提醒不要混淆——是機器學習圈自己的用法。"},{"front":"前向傳播（Forward Propagation）","back":"給定權重，從輸入層依序算到輸出層的過程：每一層做一次「線性組合再過 g」。預測就只是跑一次前向傳播，成本很低——貴的是訓練。"},{"front":"Softmax 函數（Softmax）","back":"把 M 個實數 Zₘ 轉成加總為 1 的機率：fₘ(X) = e^Zₘ / Σₗ e^Zₗ。多類別分類的輸出層用它。它是過度參數化的——每個 Zₘ 同加一個常數 c，機率完全不變（習題 2a）。"},{"front":"交叉熵（Cross-Entropy）","back":"分類問題的損失函數，即負的多項式對數概似：−Σᵢ Σₘ yᵢₘ log fₘ(xᵢ)。M = 2 時它就退回邏輯斯迴歸的負對數概似（習題 3）。量化反應則改用平方誤差。"},{"front":"卷積神經網路（CNN）","back":"為影像設計的網路：交替堆疊卷積層與池化層，最後接幾層全連接。它把「同一個特徵在畫面哪裡都算數」這個先驗寫進了架構，所以參數遠少於同等能力的全連接網路。"},{"front":"卷積層（Convolution Layer）","back":"用一組小濾波器掃過整張影像，每個位置算一次內積。關鍵是權重共享：同一個濾波器在所有位置用同一組權重，等於一個「加了限制」的全連接層（習題 4c）。"},{"front":"濾波器（Filter）","back":"卷積層裡的小權重矩陣（例如 5×5）。它偵測的是一種局部樣式——邊緣、色塊、紋理。濾波器的值由訓練資料學得。"},{"front":"特徵圖（Feature Map）","back":"一個濾波器掃完整張影像後產生的輸出矩陣，記錄「這個樣式在每個位置出現得多強」。一個卷積層有幾個濾波器，就產生幾張特徵圖。"},{"front":"池化（Pooling）","back":"把相鄰的一小塊（例如 2×2）濃縮成一個值，最大池化取其中最大者。它降低解析度、也讓結果對小幅平移不敏感——刻意丟掉一部分「在哪裡」的資訊，換取「有沒有」的穩健。"},{"front":"資料擴增（Data Augmentation）","back":"訓練時把每張影像隨機翻轉、平移、縮放、變形，當成新樣本餵進去。標籤不變，所以等於免費放大訓練集。ISLP §10.3.4 把它看成一種正則化：它在告訴模型哪些變化不該影響答案。"},{"front":"預訓練模型（Pretrained Model）","back":"別人在大資料集（如 ImageNet）上訓練好的網路，例如 ResNet50。可以直接拿來預測，也可以只換掉最後一層再用自己的小資料微調——資料不多時這幾乎一定比從頭訓練好。"},{"front":"詞袋（Bag-of-Words）","back":"把一篇文件表示成「字典裡每個詞有沒有出現（或出現幾次）」的長向量。它完全丟掉詞序，所以「不好看」跟「好看不」是同一個向量。§10.4 的 IMDB 例子先用它，§10.5 才用 RNN 把順序找回來。"},{"front":"遞迴神經網路（RNN）","back":"處理序列的網路：依序讀入 X₁, X₂, …，每一步用同一組權重更新一個隱藏狀態 Aℓ，讓它攜帶前面看過的資訊。權重在時間上共享，就像 CNN 在空間上共享。"},{"front":"長短期記憶（LSTM）","back":"RNN 的一種，除了短期的隱藏狀態之外另外維護一條長期記憶通道，用閘門決定要記住還是遺忘。它讓「很前面出現過的詞」也能影響現在的輸出，緩解了樸素 RNN 的梯度消失。"},{"front":"反向傳播（Backpropagation）","back":"用連鎖律由輸出往回逐層算梯度的方法。它負責有效率地計算梯度，重複利用前一層已經算好的中間結果，成本跟一次前向傳播同一個量級。"},{"front":"隨機梯度下降（SGD）","back":"每一步抽一小批（minibatch）樣本來估計全資料的梯度。除了便宜之外，取樣帶來的雜訊本身有正則化效果，也幫忙跳出不好的局部極小。深度學習實務上幾乎只用它。"},{"front":"週期（Epoch）","back":"把訓練資料完整走過一遍。一個 epoch 包含 n/batch_size 次參數更新。「訓練 30 個 epoch」是說整份資料被看了 30 次。"},{"front":"早停（Early Stopping）","back":"訓練時監看驗證指標，在指標不再改善時停止並保留選定 epoch 的模型。只記錄驗證曲線不等於有早停；官方 Hitters lab 的 ErrorTracker 只負責記錄，Trainer 仍跑滿 max_epochs=50。"},{"front":"丟棄法（Dropout）","back":"訓練時隨機把一部分單元的值設為 0，剩下的按比例放大。每一批看到的都是不同的子網路，所以沒有單元能依賴特定同伴。ISLP 說它的精神接近隨機森林——都是靠隨機性打散相關性。"},{"front":"雙下降（Double Descent）","back":"測試誤差在內插門檻之前呈 U 形、在門檻附近衝高，然後隨模型再變大又降下來的現象。它沒有推翻偏差–變異取捨：x 軸畫的是基底函數個數，而那並沒有正確反映內插模型實際的彈性。"},{"front":"內插門檻（Interpolation Threshold）","back":"參數個數剛好夠把訓練資料完全穿過去的那一點（例中 d = n = 20）。訓練誤差在此降到 0，測試誤差在此最糟——因為用剛好 20 個基底穿過 20 個點的方法只有一種，而那一種很極端。"},{"front":"最小範數解（Minimum-Norm Solution）","back":"最小平方解不唯一時，取係數平方和 Σβ̂ⱼ² 最小者。它依賴基底，未必是曲率最小的解。本站樣條模擬中，增加基底後此選解較平滑；一般神經網路的 SGD 不保證得到最小範數解。"}];
+const FLASHCARDS = [{"front":"神經網路（Neural Network）","back":"用一層或多層參數化的變換把輸入映射成預測。用一層隱藏層時，各隱藏單元先算加權和、套非線性函數，輸出層再整合這些中間量。"},{"front":"隱藏層（Hidden Layer）","back":"輸入與輸出之間那一排單元。隱藏單元表示模型根據輸入算出的中間量 Aₖ。層數與每層寬度由建模者選擇。"},{"front":"隱藏單元（Hidden Unit）","back":"隱藏層裡的一個節點，值 Aₖ = g(wₖ₀ + Σⱼ wₖⱼXⱼ)。ISLP 稱它為 activation。所有 Aₖ 共用同一個 g，差別只在權重 wₖⱼ。"},{"front":"激發函數（Activation Function）","back":"隱藏單元上的非線性函數 g(z)。非線性是整個模型的關鍵：g 若是恆等函數，兩層線性組合疊起來還是線性組合，模型就退化成線性迴歸。"},{"front":"修正線性單元（ReLU）","back":"g(z) = max(0, z)。正半軸斜率為 1，負半軸斜率為 0。當某個單元對所有訓練輸入都在負半軸，資料損失無法經由它傳回梯度。"},{"front":"S 型函數（Sigmoid）","back":"g(z) = eᶻ/(1+eᶻ)，把任意實數壓進 (0, 1)。早期網路的標準激發函數，也正是邏輯斯迴歸用的那個函數。缺點是 |z| 大時曲線幾乎平掉，梯度趨近 0、學不動。"},{"front":"偏置（Bias）","back":"式 10.2 裡的截距項 wₖ₀ 與 β₀。注意這個「bias」跟偏差–變異取捨的偏差沒有關係，ISLP 特別在註腳提醒不要混淆——是機器學習圈自己的用法。"},{"front":"前向傳播（Forward Propagation）","back":"給定權重，從輸入層依序算到輸出層的過程：每一層做一次「線性組合再過 g」。預測就只是跑一次前向傳播，成本很低——貴的是訓練。"},{"front":"Softmax 函數（Softmax）","back":"將多個類別分數轉為加總為 1 的機率。所有分數加同一常數時，機率維持相同；二類時等同對兩個分數的差套 sigmoid。"},{"front":"交叉熵（Cross-Entropy）","back":"分類用的損失。one-hot 標籤的單筆交叉熵是 −log p(真實類別)。在反應條件獨立時，加總等於這些標籤給定輸入的負對數概似。"},{"front":"卷積神經網路（CNN）","back":"以局部連接和跨位置共用濾波器權重為特徵的網路，常用於影像。可以配合池化或增加卷積步長降低空間尺寸。"},{"front":"卷積層（Convolution Layer）","back":"用一組小濾波器掃過整張影像，每個位置算一次內積。關鍵是權重共享：同一個濾波器在所有位置用同一組權重，等於一個「加了限制」的全連接層（習題 4c）。"},{"front":"濾波器（Filter）","back":"卷積層裡的小權重矩陣（例如 5×5）。它偵測的是一種局部樣式——邊緣、色塊、紋理。濾波器的值由訓練資料學得。"},{"front":"特徵圖（Feature Map）","back":"一個濾波器掃完整張影像後產生的輸出矩陣，記錄「這個樣式在每個位置出現得多強」。一個卷積層有幾個濾波器，就產生幾張特徵圖。"},{"front":"池化（Pooling）","back":"在每個通道上，將一個小視窗彙整為單一值。最大池化取最大值，平均池化取平均。縮小空間尺寸可降低後續計算量，也使位置資訊變粗。"},{"front":"資料擴增（Data Augmentation）","back":"對訓練影像做合理的翻轉、平移或裁切，使模型接觸同一標籤下的合理變化。先切分資料，再對訓練部分做擴增。"},{"front":"預訓練模型（Pretrained Model）","back":"已在別的資料與任務上訓練的模型。可直接做原任務，或用其中的表示和權重作為新任務的起點，再用新任務資料評估。"},{"front":"詞袋（Bag-of-Words）","back":"用每個詞的有無或出現次數表示文件。同樣的詞可排出不同意思的句子，所以單詞詞袋會丟失詞序。"},{"front":"遞迴神經網路（RNN）","back":"處理序列的網路：依序讀入 X₁, X₂, …，每一步用同一組權重更新一個隱藏狀態 Aℓ，讓它攜帶前面看過的資訊。權重在時間上共享，就像 CNN 在空間上共享。"},{"front":"長短期記憶（LSTM）","back":"RNN 的一種，除了短期的隱藏狀態之外另外維護一條長期記憶通道，用閘門決定要記住還是遺忘。它讓「很前面出現過的詞」也能影響現在的輸出，緩解了樸素 RNN 的梯度消失。"},{"front":"反向傳播（Backpropagation）","back":"用連鎖律由輸出往回逐層算梯度的方法。它負責有效率地計算梯度，重複利用前一層已經算好的中間結果，成本跟一次前向傳播同一個量級。"},{"front":"隨機梯度下降（SGD）","back":"使用單筆或小批次的梯度估計，更新參數。相對於全批次，單步所需資料較少，估計的隨機變動也會改變更新軌跡。"},{"front":"週期（Epoch）","back":"通常表示訓練集完整走過一遍。若保留最後不足一批的資料，更新次數是 n 除以批次大小再向上取整。講義的 MNIST 例是 48,000／128 = 375。"},{"front":"早停（Early Stopping）","back":"訓練時監看驗證指標，在指標不再改善時停止並保留選定 epoch 的模型。只記錄驗證曲線不等於有早停；官方 Hitters lab 的 ErrorTracker 只負責記錄，Trainer 仍跑滿 max_epochs=50。"},{"front":"丟棄法（Dropout）","back":"訓練時隨機將部分激發值設成 0，inverted dropout 將其餘的值除以保留機率，維持單個激發值的期望。推論時停用遮罩。"},{"front":"雙下降（Double Descent）","back":"測試誤差在內插門檻之前呈 U 形、在門檻附近衝高，然後隨模型再變大又降下來的現象。它沒有推翻偏差–變異取捨：x 軸畫的是基底函數個數，而那並沒有正確反映內插模型實際的彈性。"},{"front":"內插門檻（Interpolation Threshold）","back":"模型容量增加到足以完全擬合訓練資料時的區域。ISLP 的樣條示例在 d = n = 20 附近出現測試誤差尖峰，其位置和形狀會隨模型及資料改變。"},{"front":"最小範數解（Minimum-Norm Solution）","back":"最小平方解有多個時，取係數歐氏範數最小的一個。這個選擇依賴基底，也會影響內插後的測試表現。"},{"front":"感知器（Perceptron）","back":"對輸入做加權和並加偏置，再用門檻輸出類別。單個線性門檻單元無法分開 XOR 的兩個對角類別。"},{"front":"條件概似（Conditional Likelihood）","back":"固定特徵與已觀察的標籤，把模型對該標籤的機率看成參數的函數。標籤給定特徵後若條件獨立，概似可乘起來。"},{"front":"動量（Momentum）","back":"將較早的更新方向按比例保留，加上目前負梯度。相鄰步的方向一致時會累積，方向交替時可能抵消。"},{"front":"RMSProp","back":"以每個座標的梯度平方移動平均縮放更新。長期梯度量級較大的座標，更新尺度通常較小。"},{"front":"Adam","back":"同時追蹤梯度與其平方的移動平均，並在更新前修正以零初始化所造成的偏差。"},{"front":"梯度消失與爆炸（Vanishing and Exploding Gradients）","back":"反向傳播會乘上一串 Jacobian。若這串映射在梯度方向上反覆縮小或放大，早期層或較早時間點就可能收到極小或極大的梯度。"},{"front":"Xavier 初始化（Glorot Initialization）","back":"常用初始權重變異數為 2／(fan-in + fan-out)，在近似線性與獨立等前提下，折衷保留前向及反向的尺度。"},{"front":"He 初始化（He Initialization）","back":"對稱的前激發值經 ReLU 後，其二階動差減半。常見 forward fan-in 版本令權重變異數為 2／fan-in。"},{"front":"批次正規化（Batch Normalization）","back":"訓練以批次統計量標準化，再用可學的 γ 和 β 變換。預設推論使用訓練累積的平均與變異數。"},{"front":"過度參數化（Over-parameterization）","back":"描述模型參數或容量相對於資料約束的多寡。能把訓練資料內插是線索，是否過度擬合仍要看未見資料的表現。"},{"front":"感受野（Receptive Field）","back":"一個輸出單元在原始輸入上可能接收到的區域。卷積大小和累積步長共同決定每一層如何擴張感受野。"},{"front":"詞嵌入（Word Embedding）","back":"將詞的整數索引對應至稠密向量。可和下游任務一起學或使用預訓練結果，序列仍按輸入順序交給模型。"},{"front":"自注意力（Self-Attention）","back":"查詢、鍵與值都由同一串輸入投影。每個查詢和可讀的鍵算分數，再以 softmax 權重加總對應的值。"},{"front":"位置資訊（Positional Information）","back":"讓注意力網路區分相同內容出現在不同位置的做法，例如為每個位置加向量，或在注意力分數中使用相對距離。"}];
 HC.initFlashcards();
 </script>
 <!-- DATA:END -->

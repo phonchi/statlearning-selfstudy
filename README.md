@@ -44,7 +44,7 @@ NSYSU MATH524「統計學習與資料探勘」的互動自學配套網站，分�
 | 08 | [樹狀方法與集成學習](tree_based_methods.html) | ISLP Ch.8／ESL §9.2、§8.7–8.8、§10.1–10.14、§15.1–15.3 | 講義 08 |
 | 09 | [支持向量機](support_vector_machines.html) | ISLP Ch.9／ESL §6.6–6.9、§12.1–12.3 | 講義 09 |
 | 10 | [非監督式學習](unsupervised_learning.html) | ISLP Ch.12／ESL §13.1–13.3、§14.1–14.3、§14.5–14.9 | 講義 12 |
-| 11 | [深度學習（補充）](deep_learning.html) | ISLP Ch.10 · 補充／ESL Ch.11 | — |
+| 11 | [深度學習](deep_learning.html) | ISLP Ch.10／ESL Ch.11 | 講義 10 |
 
 章節依課堂進度排列：非監督式學習（講義 12）接在支持向量機（講義 09）之後，
 集成學習那一週折進「樹狀方法與集成學習」。
@@ -86,8 +86,8 @@ NSYSU MATH524「統計學習與資料探勘」的互動自學配套網站，分�
 正課以現行課程講義與必要的原 Lab 為依據；統計附錄依 Seeing Theory 網站與講義，
 Python 附錄使用原課程 Lab 的必要程式。各頁保留教材來源連結。
 
-「深度學習」是補充章，以 ISLP 第 10 章及[官方 Lab](https://github.com/intro-stat-learning/ISLP_labs)
-（BSD 2-Clause 授權）為指定來源，維持補充教材定位。圖解標示課程資料或概念示意；內部來源與驗證紀錄供維護時查閱。
+深度學習依課程講義介紹網路、訓練、卷積、序列與注意力，並搭配 ISLP 第 10 章與
+[官方 Lab](https://github.com/intro-stat-learning/ISLP_labs) 的範例練習。
 
 ## 技術
 

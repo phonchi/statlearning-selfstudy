@@ -70,7 +70,7 @@ META = {
         refs=["s1_probability", "p3_numpy", "p5_visualization"]),
     "deep_learning": dict(
         landmark="神經網路高塔",
-        blurb="補充章：從單層到多層神經網路、卷積與循環網路，以及模型如何擬合與雙下降現象。本課未授課，供自學延伸。",
+        blurb="從感知器讀到多層網路，理解模型怎麼訓練，再用卷積、循環與注意力處理影像和序列。",
         refs=["p3_numpy", "p6_modeling_api"]),
     # ── 統計森林島 ─────────────────────────────────────────
     "s1_probability": dict(

@@ -7,7 +7,7 @@ index.html 卡片與 README 章節表——所以三處編號不可能不同步�
 
 兩條命名法（不要動）：
 1. data/*/chN.json 的 N ＝ ISLP 章號，不是畫面上的排列序號；與徽章、講義和 lab 對應。
-   正課依講義順序，非監督式學習接在支持向量機之後；深度學習維持補充章。
+   正課依課堂順序，非監督式學習接在支持向量機之後，再進入深度學習。
 2. 頁面檔名是小寫 snake_case 的英文主題字根，不編號。順序只由本表承載。
 """
 from dataclasses import dataclass, field
@@ -836,11 +836,12 @@ PAGES = [
     Page(
         n=11, stem="deep_learning", slug="DEEP LEARNING", title_en="Deep Learning",
         h1='<span class="orange">神經網路</span>：把非線性一層一層疊起來',
-        plain="深度學習（補充）",
-        subtitle="ISLP 第 10 章 — 本課未授課，補充自學",
-        formula="隱藏層｜ReLU｜softmax｜卷積與池化｜RNN｜反向傳播＋SGD｜dropout｜雙下降",
-        deck="", deck_pages=0, lab="",
-        islp=10, islp_label="ISLP Ch.10 · 補充", esl_label="ESL Ch.11",
+        plain="深度學習",
+        subtitle="從感知器與梯度下降，到卷積、序列與注意力",
+        formula="隱藏層｜softmax 與交叉熵｜反向傳播｜正則化｜批次正規化｜CNN｜RNN｜注意力",
+        deck="10_Deep_journey.pdf", deck_pages=104, lab="",
+        deck_url="https://phonchi.github.io/nsysu-math524/static_files/presentations/10_Deep_journey.pdf",
+        islp=10, islp_label="ISLP Ch.10", esl_label="ESL Ch.11",
         playlist="",
         extra_pills=[("📓 ISLP 官方 Lab",
                       "https://github.com/intro-stat-learning/ISLP_labs/blob/"
@@ -848,20 +849,26 @@ PAGES = [
         hero_svg=_svg_net(),
         group="core",
         secs=[
-            Sec("prologue", "先看它跟迴歸的關係", "從線性模型理解神經網路的隱藏層",
-                "ISLP §10 開頭", kicker="PROLOGUE · 開場"),
-            Sec("single", "單層神經網路", "一層隱藏層：非線性怎麼進來的",
-                "ISLP §10.1|ESL §11.3"),
-            Sec("multi", "多層與 MNIST", "多層網路與分類輸出",
-                "ISLP §10.2|ESL §11.4–11.6"),
-            Sec("cnn", "卷積神經網路", "把「哪裡」的資訊丟掉一部分：卷積與池化",
-                "ISLP §10.3"),
-            Sec("rnn", "文件分類與 RNN", "文件分類中的詞袋表示與順序資訊",
-                "ISLP §10.4|ISLP §10.5"),
-            Sec("fitting", "怎麼擬合", "反向傳播、SGD、dropout：神經網路的訓練流程",
-                "ISLP §10.7|ESL §11.4 · 進階"),
-            Sec("doubledesc", "雙下降與該不該用", "參數比樣本多還會變好？以及如何評估模型",
-                "ISLP §10.8|ISLP §10.6"),
+            Sec("prologue", "從感知器開始", "感知器如何從加權和做決定",
+                "講義 10 · 神經網路起點|ISLP §10 開頭", kicker="PROLOGUE · 開場"),
+            Sec("single", "一層隱藏層", "在加權和之間加入非線性",
+                "講義 10 · 多層感知器|ISLP §10.1|ESL §11.3"),
+            Sec("multi", "多層、MNIST 與損失", "從 logits 得到機率，再用交叉熵擬合",
+                "講義 10 · MNIST 與擬合|ISLP §10.2|ESL §11.4–11.6"),
+            Sec("fitting", "梯度下降與反向傳播", "從梯度方向到參數更新",
+                "講義 10 · 最佳化|ISLP §10.7|ESL §11.4"),
+            Sec("regularization", "正則化與早停", "用驗證資料判斷何時該停",
+                "講義 10 · 正則化|ISLP §10.7"),
+            Sec("stability", "梯度與訓練穩定性", "梯度為何消失或爆炸，如何穩定訓練",
+                "講義 10 · 初始化與批次正規化"),
+            Sec("doubledesc", "模型選擇與雙下降", "怎麼判斷深度學習是否值得用",
+                "講義 10 · 模型選擇與深度|ISLP §10.6|ISLP §10.8"),
+            Sec("cnn", "卷積神經網路", "用同一組卷積權重辨識影像各處的模式",
+                "講義 10 · 影像與 CNN|ISLP §10.3"),
+            Sec("rnn", "文件分類與 RNN", "從詞袋、詞嵌入到逐步更新的隱藏狀態",
+                "講義 10 · 序列與 RNN|ISLP §10.4|ISLP §10.5"),
+            Sec("attention", "注意力與 Transformer", "讓每個位置依內容選擇要讀的資訊",
+                "講義 10 · 注意力與 Transformer"),
         ],
     ),
     # ── 附錄：Python 先備知識（group="appendix"，選讀查閱用） ────
