@@ -845,7 +845,11 @@ PAGES = [
         playlist="",
         extra_pills=[("📓 ISLP 官方 Lab",
                       "https://github.com/intro-stat-learning/ISLP_labs/blob/"
-                      "6bf6160a3dd180c6651ba06655b453e81f91dc20/Ch10-deeplearning-lab.ipynb")],
+                      "6bf6160a3dd180c6651ba06655b453e81f91dc20/Ch10-deeplearning-lab.ipynb"),
+            ('▶ 課程錄影：深度學習與多層感知器', 'https://youtu.be/zMPLC27lFuM'),
+            ('▶ 課程錄影：神經網路擬合與學習率排程', 'https://youtu.be/y1gWL8nCUAE'),
+            ('▶ 課程錄影：正則化與為何需要深度學習', 'https://youtu.be/_nbpnL0VXwY'),
+        ],
         hero_svg=_svg_net(),
         group="core",
         secs=[
